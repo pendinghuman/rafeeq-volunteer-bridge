@@ -16,37 +16,67 @@ export type Database = {
     Tables: {
       rafeeq_registrations: {
         Row: {
+          area_name: string | null
           city: string
           created_at: string
+          dob: string | null
           email: string | null
           full_name: string
           id: string
+          is_existing_juh_member: boolean
+          nearest_mosque: string | null
           notes: string | null
           phone: string
-          service_area: string
+          pincode: string | null
+          profession: string | null
+          qualification: string | null
+          service_area: string | null
           state: string
+          street_name: string | null
+          whatsapp_phone: string | null
+          willing_to_contribute: boolean
         }
         Insert: {
+          area_name?: string | null
           city: string
           created_at?: string
+          dob?: string | null
           email?: string | null
           full_name: string
           id?: string
+          is_existing_juh_member?: boolean
+          nearest_mosque?: string | null
           notes?: string | null
           phone: string
-          service_area: string
+          pincode?: string | null
+          profession?: string | null
+          qualification?: string | null
+          service_area?: string | null
           state: string
+          street_name?: string | null
+          whatsapp_phone?: string | null
+          willing_to_contribute?: boolean
         }
         Update: {
+          area_name?: string | null
           city?: string
           created_at?: string
+          dob?: string | null
           email?: string | null
           full_name?: string
           id?: string
+          is_existing_juh_member?: boolean
+          nearest_mosque?: string | null
           notes?: string | null
           phone?: string
-          service_area?: string
+          pincode?: string | null
+          profession?: string | null
+          qualification?: string | null
+          service_area?: string | null
           state?: string
+          street_name?: string | null
+          whatsapp_phone?: string | null
+          willing_to_contribute?: boolean
         }
         Relationships: []
       }
