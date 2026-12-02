@@ -94,4 +94,3 @@ export const getRafeeqRegistrations = createServerFn({ method: "GET" })
   willing_to_contribute: boolean;
   created_at: string;
 }
-
