@@ -105,7 +105,10 @@ export const rafeeqSchema = z.object({
   qualification: z.enum(QUALIFICATIONS, {
     error: "Please select your qualification.",
   }),
-  willingToContribute: z.enum(YES_NO_OPTIONS, {
+  willingToContributeTime: z.enum(YES_NO_OPTIONS, {
+    error: "Please select Yes or No.",
+  }),
+  willingToContributeFinancially: z.enum(YES_NO_OPTIONS, {
     error: "Please select Yes or No.",
   }),
 });
