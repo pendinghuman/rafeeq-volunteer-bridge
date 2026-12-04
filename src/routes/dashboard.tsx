@@ -1,0 +1,1318 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  Building2,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Globe,
+  GraduationCap,
+  ImagePlus,
+  KeyRound,
+  LogOut,
+  Mail,
+  MapPin,
+  Phone,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Search,
+  Settings,
+  ShieldCheck,
+  Trash2,
+  UserCheck,
+  Users,
+  X,
+} from "lucide-react";
+
+import { getRafeeqRegistrations } from "@/lib/rafeeq.functions";
+import {
+  DEFAULT_SITE_SETTINGS,
+  loadSiteSettings,
+  resetSiteSettings,
+  saveSiteSettings,
+  type SiteSettings,
+} from "@/lib/site-settings";
+import { supabaseClient } from "@/lib/supabase.client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      {
+        title: "Member Dashboard — Rafeeq | Jamiat Ulama-i-Hind",
+      },
+    ],
+  }),
+  component: RafeeqDashboardPage,
+});
+
+const UNION_TERRITORIES = new Set<string>([
+  "Andaman and Nicobar Islands",
+  "Chandigarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Jammu and Kashmir",
+  "Ladakh",
+  "Lakshadweep",
+  "Puducherry",
+]);
+
+interface RafeeqRegistrationRow {
+  id: string;
+  full_name: string;
+  email: string | null;
+  dob: string | null;
+  phone: string;
+  whatsapp_phone: string | null;
+  state: string;
+  city: string;
+  pincode: string | null;
+  area_name: string | null;
+  street_name: string | null;
+  nearest_mosque: string | null;
+  is_existing_juh_member: boolean;
+  profession: string | null;
+  qualification: string | null;
+  willing_to_contribute: boolean;
+  created_at: string;
+}
+
+function RafeeqDashboardPage() {
+  const navigate = useNavigate();
+
+  const [authChecking, setAuthChecking] = useState(true);
+  const [memberEmail, setMemberEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<"volunteers" | "settings">(
+    "volunteers",
+  );
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [draftSettings, setDraftSettings] = useState<SiteSettings>(
+    DEFAULT_SITE_SETTINGS,
+  );
+  const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
+  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [rows, setRows] = useState<RafeeqRegistrationRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [regionTypeFilter, setRegionTypeFilter] = useState<
+    "ALL" | "STATE" | "UT"
+  >("ALL");
+  const [stateFilter, setStateFilter] = useState("ALL");
+  const [professionFilter, setProfessionFilter] = useState("ALL");
+  const [memberFilter, setMemberFilter] = useState<
+    "ALL" | "EXISTING" | "NON_EXISTING"
+  >("ALL");
+
+  useEffect(() => {
+    const loaded = loadSiteSettings();
+    setSettings(loaded);
+    setDraftSettings(loaded);
+
+    const onUpdate = () => {
+      const fresh = loadSiteSettings();
+      setSettings(fresh);
+      setDraftSettings(fresh);
+    };
+    window.addEventListener("rafeeq-settings-updated", onUpdate);
+    return () => window.removeEventListener("rafeeq-settings-updated", onUpdate);
+  }, []);
+
+  async function fetchRegistrations() {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getRafeeqRegistrations();
+      setRows((data ?? []) as RafeeqRegistrationRow[]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load volunteer registrations from Supabase.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+
+    async function verifyAuth() {
+      const { data, error: userError } = await supabaseClient.auth.getUser();
+      if (!active) return;
+      if (userError || !data.user) {
+        await supabaseClient.auth.signOut();
+        void navigate({ to: "/login", replace: true });
+        return;
+      }
+      setMemberEmail(data.user.email ?? "");
+      setAuthChecking(false);
+      void fetchRegistrations();
+    }
+
+    void verifyAuth();
+
+    const {
+      data: { subscription },
+    } = supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        void navigate({ to: "/login", replace: true });
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
+
+  async function handleSignOut() {
+    await supabaseClient.auth.signOut({ scope: "global" });
+    void navigate({ to: "/login", replace: true });
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPasswordError(null);
+
+    if (newPassword.length < 8) {
+      setPasswordError("New password must be at least 8 characters long.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("Passwords do not match.");
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      const { error: updateErr } = await supabaseClient.auth.updateUser({
+        password: newPassword,
+      });
+      if (updateErr) {
+        setPasswordError(updateErr.message);
+        return;
+      }
+      await supabaseClient.auth.signOut({ scope: "global" });
+      void navigate({ to: "/login", replace: true });
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error ? err.message : "Failed to update password.",
+      );
+    } finally {
+      setUpdatingPassword(false);
+    }
+  }
+
+  const availableRegions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of rows) {
+      if (!r.state) continue;
+      const isUt = UNION_TERRITORIES.has(r.state);
+      if (regionTypeFilter === "STATE" && isUt) continue;
+      if (regionTypeFilter === "UT" && !isUt) continue;
+      set.add(r.state);
+    }
+    return Array.from(set).sort();
+  }, [rows, regionTypeFilter]);
+
+  const availableProfessions = useMemo(() => {
+    const set = new Set<string>();
+    for (const r of rows) {
+      if (r.profession) set.add(r.profession);
+    }
+    return Array.from(set).sort();
+  }, [rows]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    regionTypeFilter !== "ALL" ||
+    stateFilter !== "ALL" ||
+    professionFilter !== "ALL" ||
+    memberFilter !== "ALL";
+
+  function handleResetFilters() {
+    setSearchQuery("");
+    setRegionTypeFilter("ALL");
+    setStateFilter("ALL");
+    setProfessionFilter("ALL");
+    setMemberFilter("ALL");
+  }
+
+  const filteredRows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return rows.filter((r) => {
+      const isUt = UNION_TERRITORIES.has(r.state);
+      if (regionTypeFilter === "STATE" && isUt) return false;
+      if (regionTypeFilter === "UT" && !isUt) return false;
+      if (stateFilter !== "ALL" && r.state !== stateFilter) return false;
+      if (professionFilter !== "ALL" && (r.profession ?? "") !== professionFilter)
+        return false;
+      if (memberFilter === "EXISTING" && !r.is_existing_juh_member) return false;
+      if (memberFilter === "NON_EXISTING" && r.is_existing_juh_member)
+        return false;
+
+      if (!q) return true;
+      return (
+        r.full_name.toLowerCase().includes(q) ||
+        (r.email ?? "").toLowerCase().includes(q) ||
+        r.phone.toLowerCase().includes(q) ||
+        (r.whatsapp_phone ?? "").toLowerCase().includes(q) ||
+        r.city.toLowerCase().includes(q) ||
+        r.state.toLowerCase().includes(q) ||
+        (r.pincode ?? "").toLowerCase().includes(q) ||
+        (r.nearest_mosque ?? "").toLowerCase().includes(q) ||
+        (r.profession ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [
+    rows,
+    searchQuery,
+    regionTypeFilter,
+    stateFilter,
+    professionFilter,
+    memberFilter,
+  ]);
+
+  function handleRegionTypeChange(nextType: "ALL" | "STATE" | "UT") {
+    setRegionTypeFilter(nextType);
+    setStateFilter("ALL");
+  }
+
+  function handleLocalLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    setLogoUploadError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setLogoUploadError(
+        "Please select a valid image file (PNG, JPG, SVG, or WebP).",
+      );
+      return;
+    }
+
+    if (file.size > 1.5 * 1024 * 1024) {
+      setLogoUploadError("Please choose an image smaller than 1.5 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      if (result) {
+        setDraftSettings((prev) => ({ ...prev, logoUrl: result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleExportCsv() {
+    const headers = [
+      "Full Name",
+      "Email",
+      "DOB",
+      "Calling Phone",
+      "WhatsApp Phone",
+      "Region Type",
+      "State / UT",
+      "City",
+      "Pincode",
+      "Area",
+      "Street",
+      "Nearest Mosque",
+      "Existing JUH Member",
+      "Profession",
+      "Qualification",
+      "Willing to Contribute",
+      "Registered At",
+    ];
+
+    const escapeCsv = (val: unknown) => {
+      const str = String(val ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+
+    const lines = [
+      headers.join(","),
+      ...filteredRows.map((r) =>
+        [
+          r.full_name,
+          r.email ?? "",
+          r.dob ?? "",
+          r.phone,
+          r.whatsapp_phone ?? "",
+          UNION_TERRITORIES.has(r.state) ? "Union Territory" : "State",
+          r.state,
+          r.city,
+          r.pincode ?? "",
+          r.area_name ?? "",
+          r.street_name ?? "",
+          r.nearest_mosque ?? "",
+          r.is_existing_juh_member ? "Yes" : "No",
+          r.profession ?? "",
+          r.qualification ?? "",
+          r.willing_to_contribute ? "Yes" : "No",
+          r.created_at,
+        ]
+          .map(escapeCsv)
+          .join(","),
+      ),
+    ];
+
+    const blob = new Blob([lines.join("\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `rafeeq-volunteers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    saveSiteSettings(draftSettings);
+    setSettings(draftSettings);
+    setSettingsMessage("Website logo & footer settings saved.");
+    setTimeout(() => setSettingsMessage(null), 3500);
+  }
+
+  function handleResetSettings() {
+    const defaults = resetSiteSettings();
+    setSettings(defaults);
+    setDraftSettings(defaults);
+    setLogoUploadError(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setSettingsMessage("Reset to default Jamiat Ulama-i-Hind settings.");
+    setTimeout(() => setSettingsMessage(null), 3500);
+  }
+
+  if (authChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F6F3] text-slate-700 text-sm font-medium">
+        Verifying member credentials...
+      </div>
+    );
+  }
+
+  const stateCount = new Set(
+    rows.filter((r) => !UNION_TERRITORIES.has(r.state)).map((r) => r.state),
+  ).size;
+  const utCount = new Set(
+    rows.filter((r) => UNION_TERRITORIES.has(r.state)).map((r) => r.state),
+  ).size;
+  const juhMemberCount = rows.filter((r) => r.is_existing_juh_member).length;
+  const nonMemberCount = rows.filter((r) => !r.is_existing_juh_member).length;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F4F6F3] text-slate-900 text-sm sm:text-base overflow-x-clip">
+      {/* Top Institutional Bar */}
+      <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <span className="line-clamp-1">{settings.address}</span>
+            </span>
+            <a
+              href={settings.officialWebsite}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <Globe className="size-3.5 shrink-0 text-[#D4AF37]" />
+              {settings.officialWebsiteLabel}
+            </a>
+          </div>
+          <span className="text-[#E6C65C] font-semibold">
+            Member Administration Portal
+          </span>
+        </div>
+      </div>
+
+      {/* Main Sticky Institutional Header */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-3 min-w-0">
+            {settings.logoUrl ? (
+              <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
+                <img
+                  src={settings.logoUrl || "/favicon.png"}
+                  alt={settings.orgSubtitle}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : (
+              <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-base shadow-xs">
+                JUH
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
+                {settings.orgSubtitle}
+              </p>
+              <p
+                className="text-base sm:text-xl font-bold leading-tight text-slate-900 truncate"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                <span className="whitespace-nowrap">{settings.portalTitle}</span>{" "}
+                <span className="font-normal text-slate-500 text-sm sm:text-lg whitespace-nowrap">
+                  | Member Dashboard
+                </span>
+              </p>
+            </div>
+          </Link>
+
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center shrink-0">
+            <Button
+              variant="outline"
+              asChild
+              className="h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center bg-white rounded-lg"
+            >
+              <Link to="/">Home</Link>
+            </Button>
+            <Button
+              variant="outline"
+              asChild
+              className="h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center bg-white rounded-lg"
+            >
+              <Link to="/register">
+                Form
+                <ExternalLink className="ml-1.5 size-3.5" />
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => void handleSignOut()}
+              className="h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center font-medium rounded-lg"
+            >
+              <LogOut className="mr-1.5 size-3.5" />
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Welcome Banner */}
+      <section className="bg-gradient-to-r from-[#0B4F32] via-[#094229] to-[#06301D] text-white border-b border-emerald-950">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2.5 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+              National Volunteer Coordination
+            </p>
+            <h1
+              className="mt-1 text-2xl sm:text-3xl font-bold"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Rafeeq Volunteer Directory &amp; Settings
+            </h1>
+          </div>
+          {memberEmail && (
+            <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3.5 py-1.5 text-xs sm:text-sm text-emerald-100">
+              <ShieldCheck className="size-4 shrink-0 text-[#D4AF37]" />
+              <span className="truncate max-w-[240px] sm:max-w-none">
+                Signed in as <strong>{memberEmail}</strong>
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Section Switcher Tabs & Actions */}
+        <div className="mb-6 flex flex-col gap-3 border-b border-slate-200 pb-4 md:flex-row md:items-center md:justify-between">
+          <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+            <Button
+              type="button"
+              variant={activeTab === "volunteers" ? "default" : "outline"}
+              className={`h-10 px-4 text-sm font-semibold justify-center sm:justify-start rounded-lg ${
+                activeTab === "volunteers"
+                  ? "bg-[#0B4F32] hover:bg-[#083D26] text-white shadow-xs"
+                  : "bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+              onClick={() => setActiveTab("volunteers")}
+            >
+              <Users className="mr-2 size-4 shrink-0" />
+              Registered Volunteers ({rows.length})
+            </Button>
+            <Button
+              type="button"
+              variant={activeTab === "settings" ? "default" : "outline"}
+              className={`h-10 px-4 text-sm font-semibold justify-center sm:justify-start rounded-lg ${
+                activeTab === "settings"
+                  ? "bg-[#0B4F32] hover:bg-[#083D26] text-white shadow-xs"
+                  : "bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+              onClick={() => setActiveTab("settings")}
+            >
+              <Settings className="mr-2 size-4 shrink-0" />
+              Website Settings
+            </Button>
+          </div>
+
+          {activeTab === "volunteers" && (
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void fetchRegistrations()}
+                disabled={loading}
+                className="h-10 px-3.5 text-sm bg-white justify-center rounded-lg"
+              >
+                <RefreshCw
+                  className={`mr-1.5 size-4 ${loading ? "animate-spin" : ""}`}
+                />
+                Refresh
+              </Button>
+              <Button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={filteredRows.length === 0}
+                className="h-10 px-4 text-sm bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold justify-center rounded-lg shadow-xs"
+              >
+                <Download className="mr-1.5 size-4" />
+                Export CSV ({filteredRows.length})
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {activeTab === "volunteers" ? (
+          <div className="space-y-5">
+            {/* Stat Cards */}
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+              <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200/90 border-t-4 border-t-[#0B4F32] bg-white p-4 sm:p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Total Volunteers
+                  </p>
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-[#0B4F32]">
+                    <Users className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#0B4F32]">
+                  {rows.length}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-emerald-600 bg-white p-4 sm:p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    States
+                  </p>
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                    <MapPin className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
+                  {stateCount}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-[#D4AF37] bg-white p-4 sm:p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Union Territories
+                  </p>
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                    <Globe className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
+                  {utCount}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-[#0B4F32] bg-white p-4 sm:p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    JUH Members
+                  </p>
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-[#0B4F32]">
+                    <UserCheck className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#0B4F32]">
+                  {juhMemberCount}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-slate-400 bg-white p-4 sm:p-5 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Non-Members
+                  </p>
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <ShieldCheck className="size-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
+                  {nonMemberCount}
+                </p>
+              </div>
+            </div>
+
+            {/* Search + Filter Controls */}
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                  <Input
+                    placeholder="Search by name, phone, WhatsApp, city, pincode, mosque, or profession..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="h-10 pl-9 text-sm rounded-lg"
+                  />
+                </div>
+
+                {hasActiveFilters && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleResetFilters}
+                    className="h-10 px-3.5 text-sm shrink-0 justify-center rounded-lg"
+                  >
+                    <X className="mr-1.5 size-4" />
+                    Clear Filters
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                <select
+                  aria-label="Filter by States or Union Territories"
+                  value={regionTypeFilter}
+                  onChange={(e) =>
+                    handleRegionTypeChange(
+                      e.target.value as "ALL" | "STATE" | "UT",
+                    )
+                  }
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-medium text-slate-800"
+                >
+                  <option value="ALL">All Regions (States &amp; UTs)</option>
+                  <option value="STATE">States Only ({stateCount})</option>
+                  <option value="UT">
+                    Union Territories Only ({utCount})
+                  </option>
+                </select>
+
+                <select
+                  aria-label="Select specific State or Union Territory"
+                  value={stateFilter}
+                  onChange={(e) => setStateFilter(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-slate-800"
+                >
+                  <option value="ALL">
+                    {regionTypeFilter === "STATE"
+                      ? `All States (${availableRegions.length})`
+                      : regionTypeFilter === "UT"
+                        ? `All Union Territories (${availableRegions.length})`
+                        : `All States & UTs (${availableRegions.length})`}
+                  </option>
+                  {availableRegions.map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filter by Profession"
+                  value={professionFilter}
+                  onChange={(e) => setProfessionFilter(e.target.value)}
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-slate-800"
+                >
+                  <option value="ALL">
+                    All Professions ({availableProfessions.length})
+                  </option>
+                  {availableProfessions.map((prof) => (
+                    <option key={prof} value={prof}>
+                      {prof}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Filter by Membership Status"
+                  value={memberFilter}
+                  onChange={(e) =>
+                    setMemberFilter(
+                      e.target.value as "ALL" | "EXISTING" | "NON_EXISTING",
+                    )
+                  }
+                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-slate-800"
+                >
+                  <option value="ALL">
+                    All Membership Status ({rows.length})
+                  </option>
+                  <option value="EXISTING">
+                    Existing JUH Members ({juhMemberCount})
+                  </option>
+                  <option value="NON_EXISTING">
+                    Non-Existing Members ({nonMemberCount})
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            {/* Registrations Table */}
+            {error ? (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+                {error}
+              </div>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                    <thead className="border-b border-slate-200 bg-[#0B4F32]/5 text-xs font-bold uppercase tracking-wider text-[#0B4F32]">
+                      <tr>
+                        <th className="px-4 py-3">Volunteer</th>
+                        <th className="px-4 py-3">Contact &amp; WhatsApp</th>
+                        <th className="px-4 py-3">Location &amp; Region</th>
+                        <th className="px-4 py-3">Nearest Mosque</th>
+                        <th className="px-4 py-3">Profession &amp; Education</th>
+                        <th className="px-4 py-3">Membership Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {loading ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="px-4 py-10 text-center text-sm text-slate-500"
+                          >
+                            Loading volunteer registrations...
+                          </td>
+                        </tr>
+                      ) : filteredRows.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="px-4 py-10 text-center text-sm text-slate-500"
+                          >
+                            No volunteer registrations match your current
+                            filters.
+                          </td>
+                        </tr>
+                      ) : (
+                        filteredRows.map((row) => {
+                          const isUt = UNION_TERRITORIES.has(row.state);
+                          return (
+                            <tr
+                              key={row.id}
+                              className="transition-colors hover:bg-emerald-50/40"
+                            >
+                              <td className="px-4 py-3.5 align-top">
+                                <p className="font-bold text-slate-900">
+                                  {row.full_name}
+                                </p>
+                                {row.email && (
+                                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 break-all">
+                                    <Mail className="size-3.5 shrink-0 text-slate-400" />
+                                    {row.email}
+                                  </p>
+                                )}
+                                {row.dob && (
+                                  <p className="mt-0.5 text-xs text-slate-500">
+                                    DOB: {row.dob}
+                                  </p>
+                                )}
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top whitespace-nowrap space-y-1">
+                                <p className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                  <Phone className="size-3.5 shrink-0 text-slate-500" />
+                                  {row.phone}
+                                </p>
+                                {row.whatsapp_phone && (
+                                  <p className="text-xs sm:text-sm font-medium text-emerald-700">
+                                    WA: {row.whatsapp_phone}
+                                  </p>
+                                )}
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="font-semibold text-slate-900">
+                                    {row.city}, {row.state}
+                                    {row.pincode ? ` - ${row.pincode}` : ""}
+                                  </span>
+                                  <Badge
+                                    variant="outline"
+                                    className="text-xs px-2 py-0.5 font-semibold border-slate-300"
+                                  >
+                                    {isUt ? "UT" : "State"}
+                                  </Badge>
+                                </div>
+                                {(row.area_name || row.street_name) && (
+                                  <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                                    {[row.street_name, row.area_name]
+                                      .filter(Boolean)
+                                      .join(", ")}
+                                  </p>
+                                )}
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top text-slate-800">
+                                <span className="inline-flex items-start gap-1.5 font-medium">
+                                  <Building2 className="size-4 shrink-0 mt-0.5 text-[#0B4F32]" />
+                                  <span>{row.nearest_mosque || "—"}</span>
+                                </span>
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top space-y-1">
+                                <p className="font-semibold text-slate-900">
+                                  {row.profession || "—"}
+                                </p>
+                                <p className="inline-flex items-start gap-1.5 text-xs sm:text-sm text-slate-600">
+                                  <GraduationCap className="size-3.5 shrink-0 mt-1 text-slate-400" />
+                                  <span>{row.qualification || "—"}</span>
+                                </p>
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                <div className="flex flex-col items-start gap-1">
+                                  <Badge
+                                    variant={
+                                      row.is_existing_juh_member
+                                        ? "default"
+                                        : "secondary"
+                                    }
+                                    className={`text-xs px-2.5 py-0.5 font-semibold ${
+                                      row.is_existing_juh_member
+                                        ? "bg-[#0B4F32] text-white"
+                                        : "bg-slate-100 text-slate-800"
+                                    }`}
+                                  >
+                                    {row.is_existing_juh_member
+                                      ? "Existing JUH Member"
+                                      : "Non-Existing Member"}
+                                  </Badge>
+                                  <span className="text-xs text-slate-600">
+                                    Contribute:{" "}
+                                    <strong className="text-slate-800">
+                                      {row.willing_to_contribute ? "Yes" : "No"}
+                                    </strong>
+                                  </span>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Settings & Credentials */
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <div className="border-b border-slate-200 bg-[#0B4F32] px-5 py-5 sm:px-6 text-white">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+                  Portal Customization
+                </p>
+                <h2
+                  className="mt-1 text-xl sm:text-2xl font-bold"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  Logo, Header &amp; Footer Settings
+                </h2>
+                <p className="mt-1 text-sm text-emerald-100/90">
+                  Upload a logo directly from your computer and customize the
+                  organization titles, contact details, and footer description.
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleSaveSettings}
+                className="space-y-5 p-5 sm:p-6 text-sm"
+              >
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                  <Label className="text-sm font-bold text-slate-900">
+                    Institutional Logo (Upload from Computer)
+                  </Label>
+                  <div className="mt-3 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+                    {draftSettings.logoUrl ? (
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
+                        <img
+                          src={
+                            draftSettings.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl
+                          }
+                          alt="Logo preview"
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-xl">
+                        JUH
+                      </div>
+                    )}
+
+                    <div className="flex-1 space-y-1.5">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        onChange={handleLocalLogoUpload}
+                        className="hidden"
+                      />
+                      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="h-10 px-3.5 text-sm bg-white justify-center"
+                        >
+                          <ImagePlus className="mr-1.5 size-4" />
+                          Choose Logo File
+                        </Button>
+
+                        {draftSettings.logoUrl && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            className="h-10 px-3.5 text-sm text-destructive hover:text-destructive justify-center"
+                            onClick={() => {
+                              setDraftSettings((prev) => ({
+                                ...prev,
+                                logoUrl: "",
+                              }));
+                              if (fileInputRef.current) {
+                                fileInputRef.current.value = "";
+                              }
+                            }}
+                          >
+                            <Trash2 className="mr-1.5 size-4" />
+                            Remove Logo
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        Supports PNG, JPG, SVG, or WebP up to 1.5 MB.
+                      </p>
+                      {logoUploadError && (
+                        <p className="text-xs text-destructive">
+                          {logoUploadError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="orgSubtitle"
+                      className="text-sm font-semibold"
+                    >
+                      Organization Name
+                    </Label>
+                    <Input
+                      id="orgSubtitle"
+                      value={draftSettings.orgSubtitle}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          orgSubtitle: e.target.value,
+                        }))
+                      }
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="portalTitle"
+                      className="text-sm font-semibold"
+                    >
+                      Portal Main Title
+                    </Label>
+                    <Input
+                      id="portalTitle"
+                      value={draftSettings.portalTitle}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          portalTitle: e.target.value,
+                        }))
+                      }
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="portalTagline"
+                      className="text-sm font-semibold"
+                    >
+                      Portal Subtitle / Tagline
+                    </Label>
+                    <Input
+                      id="portalTagline"
+                      value={draftSettings.portalTagline}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          portalTagline: e.target.value,
+                        }))
+                      }
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="officialWebsite"
+                      className="text-sm font-semibold"
+                    >
+                      Official Website URL
+                    </Label>
+                    <Input
+                      id="officialWebsite"
+                      type="url"
+                      value={draftSettings.officialWebsite}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          officialWebsite: e.target.value,
+                        }))
+                      }
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label htmlFor="address" className="text-sm font-semibold">
+                      Office Location &amp; Address (Top Bar &amp; Footer)
+                    </Label>
+                    <Input
+                      id="address"
+                      value={draftSettings.address}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          address: e.target.value,
+                        }))
+                      }
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="contactPhone"
+                      className="text-sm font-semibold"
+                    >
+                      Official Contact Phone
+                    </Label>
+                    <Input
+                      id="contactPhone"
+                      type="tel"
+                      value={draftSettings.contactPhone}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          contactPhone: e.target.value,
+                        }))
+                      }
+                      placeholder="011 23766599"
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="contactEmail"
+                      className="text-sm font-semibold"
+                    >
+                      Official Contact Email
+                    </Label>
+                    <Input
+                      id="contactEmail"
+                      type="email"
+                      value={draftSettings.contactEmail}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          contactEmail: e.target.value,
+                        }))
+                      }
+                      placeholder="info@jamiatulamaihind.org"
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label
+                      htmlFor="footerAbout"
+                      className="text-sm font-semibold"
+                    >
+                      Footer About Description
+                    </Label>
+                    <textarea
+                      id="footerAbout"
+                      rows={3}
+                      value={draftSettings.footerAbout}
+                      onChange={(e) =>
+                        setDraftSettings((prev) => ({
+                          ...prev,
+                          footerAbout: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    />
+                  </div>
+                </div>
+
+                {settingsMessage && (
+                  <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-sm font-medium text-[#0B4F32]">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    {settingsMessage}
+                  </div>
+                )}
+
+                <div className="flex flex-col-reverse gap-2.5 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleResetSettings}
+                    className="h-10 px-4 text-sm justify-center"
+                  >
+                    <RotateCcw className="mr-1.5 size-4" />
+                    Reset to Defaults
+                  </Button>
+
+                  <Button
+                    type="submit"
+                    className="h-10 px-5 text-sm bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold justify-center"
+                  >
+                    <Save className="mr-1.5 size-4" />
+                    Save Website Settings
+                  </Button>
+                </div>
+              </form>
+            </div>
+
+            <div className="lg:col-span-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <div className="border-b border-slate-200 bg-slate-900 px-5 py-5 sm:px-6 text-white">
+                <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2">
+                  <KeyRound className="size-4 text-[#E6C65C]" />
+                  Member Credentials
+                </h3>
+                <p className="mt-1 text-xs text-[#E6C65C] break-all">
+                  {memberEmail}
+                </p>
+                <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                  Updating your password will sign you out immediately and
+                  require you to log in again with the new credentials.
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleChangePassword}
+                className="space-y-4 p-5 sm:p-6 text-sm"
+              >
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="newPassword"
+                    className="text-sm font-semibold"
+                  >
+                    New Password
+                  </Label>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    placeholder="Minimum 8 characters"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="h-10 text-sm"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="confirmPassword"
+                    className="text-sm font-semibold"
+                  >
+                    Confirm New Password
+                  </Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="Re-enter new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="h-10 text-sm"
+                  />
+                </div>
+
+                {passwordError && (
+                  <p className="text-xs sm:text-sm font-medium text-destructive">
+                    {passwordError}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  disabled={updatingPassword}
+                  className="h-10 px-5 text-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold w-full justify-center"
+                >
+                  {updatingPassword
+                    ? "Updating..."
+                    : "Update Password & Re-Login"}
+                </Button>
+              </form>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="mt-auto bg-[#073822] text-emerald-100/90 border-t border-emerald-900">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
+          <p>
+            © {new Date().getFullYear()} {settings.orgSubtitle} —{" "}
+            {settings.portalTitle}. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{settings.address}</span>
+            {settings.contactPhone && (
+              <a
+                href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
+                className="text-[#E6C65C] hover:underline"
+              >
+                {settings.contactPhone}
+              </a>
+            )}
+            {settings.contactEmail && (
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="text-[#E6C65C] hover:underline"
+              >
+                {settings.contactEmail}
+              </a>
+            )}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

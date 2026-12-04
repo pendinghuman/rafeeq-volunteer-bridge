@@ -30,6 +30,7 @@ export type Database = {
           pincode: string | null
           profession: string | null
           qualification: string | null
+          service_area: string | null
           service_area: string
           state: string
           street_name: string | null
@@ -52,6 +53,7 @@ export type Database = {
           pincode?: string | null
           profession?: string | null
           qualification?: string | null
+          service_area?: string | null
           service_area: string
           state: string
           street_name?: string | null
@@ -73,6 +75,7 @@ export type Database = {
           pincode?: string | null
           profession?: string | null
           qualification?: string | null
+          service_area?: string | null
           service_area?: string
           state?: string
           street_name?: string | null

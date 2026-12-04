@@ -1,282 +1,670 @@
-import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { registerRafeeq } from "@/lib/rafeeq.functions";
-import { rafeeqSchema, SERVICE_AREAS, type RafeeqFormInput } from "@/lib/rafeeq.schema";
+  ArrowRight,
+  BookOpen,
+  Building2,
+  Globe,
+  HandHeart,
+  HeartHandshake,
+  MapPin,
+  Phone,
+  Scale,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
-const INITIAL_VALUES: RafeeqFormInput = {
-  fullName: "",
-  phone: "",
-  email: "",
-  city: "",
-  state: "",
-  serviceArea: "General Volunteer (Rafeeq)",
-  notes: "",
-};
+import {
+  DEFAULT_SITE_SETTINGS,
+  loadSiteSettings,
+  type SiteSettings,
+} from "@/lib/site-settings";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Rafeeq Registration — Jamiat Ulama-i-Hind" },
+      {
+        title: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind",
+      },
       {
         name: "description",
-        content: "Register as a Rafeeq volunteer with Jamiat Ulama-i-Hind.",
+        content:
+          "Join Rafeeq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
       },
-      { property: "og:title", content: "Rafeeq Registration — Jamiat Ulama-i-Hind" },
-      {
-        property: "og:description",
-        content: "Register as a Rafeeq volunteer with Jamiat Ulama-i-Hind.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: RafeeqLandingPage,
 });
 
-function Index() {
-  const submitRegistration = useServerFn(registerRafeeq);
-  const [values, setValues] = useState<RafeeqFormInput>(INITIAL_VALUES);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RafeeqFormInput, string>>>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
+const SERVICE_PILLARS = [
+  {
+    icon: HandHeart,
+    title: "Disaster Relief & Rehabilitation",
+    description:
+      "Immediate ground response, emergency food kits, medical aid, and housing rehabilitation across affected districts.",
+  },
+  {
+    icon: BookOpen,
+    title: "Education & Youth Empowerment",
+    description:
+      "Scholarships, career guidance, literacy drives, and community learning centers supporting underserved students.",
+  },
+  {
+    icon: Scale,
+    title: "Legal Aid & Civic Guidance",
+    description:
+      "Constitutional awareness, documentation assistance, and grassroots legal support for marginalized citizens.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Social Harmony & Healthcare",
+    description:
+      "Interfaith peace initiatives, blood donation drives, and free medical camps coordinated at the mohalla and mosque level.",
+  },
+];
 
-  function updateField<K extends keyof RafeeqFormInput>(key: K, value: RafeeqFormInput[K]) {
-    setValues((prev) => ({ ...prev, [key]: value }));
-    if (fieldErrors[key]) {
-      setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
-    }
-  }
+function RafeeqLandingPage() {
+  const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setSubmitError(null);
-
-    const parsed = rafeeqSchema.safeParse(values);
-    if (!parsed.success) {
-      const nextErrors: Partial<Record<keyof RafeeqFormInput, string>> = {};
-      for (const issue of parsed.error.issues) {
-        const key = issue.path[0] as keyof RafeeqFormInput | undefined;
-        if (key && !nextErrors[key]) {
-          nextErrors[key] = issue.message;
-        }
-      }
-      setFieldErrors(nextErrors);
-      return;
-    }
-
-    setFieldErrors({});
-    setSubmitting(true);
-    try {
-      await submitRegistration({ data: parsed.data });
-      setSubmittedName(parsed.data.fullName);
-      setValues(INITIAL_VALUES);
-    } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong while saving your registration. Please try again.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  useEffect(() => {
+    setSettings(loadSiteSettings());
+    const onUpdate = () => setSettings(loadSiteSettings());
+    window.addEventListener("rafeeq-settings-updated", onUpdate);
+    return () => window.removeEventListener("rafeeq-settings-updated", onUpdate);
+  }, []);
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 sm:py-16">
-      <div className="mx-auto max-w-xl">
-        <header className="mb-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Jamiat Ulama-i-Hind
-          </p>
-          <h1
-            className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Rafeeq Volunteer Registration
-          </h1>
-          <p className="mt-2 text-base text-muted-foreground">
-            Join as a Rafeeq to support community welfare, relief, and service initiatives.
-          </p>
-        </header>
+    <div className="min-h-screen flex flex-col bg-[#F8F9F7] text-slate-900 text-sm sm:text-base overflow-x-clip">
+      {/* Top Institutional Bar */}
+      <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <span className="line-clamp-1">{settings.address}</span>
+            </span>
+            <a
+              href={settings.officialWebsite}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
+            >
+              <Globe className="size-3.5 shrink-0 text-[#D4AF37]" />
+              {settings.officialWebsiteLabel}
+            </a>
+          </div>
+          <span className="text-emerald-200/90">
+            Est. 1919 • Service to Humanity
+          </span>
+        </div>
+      </div>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-          {submittedName ? (
-            <div className="py-6 text-center">
-              <CheckCircle2 className="mx-auto size-11 text-primary" aria-hidden="true" />
-              <h2
-                className="mt-4 text-2xl font-semibold text-foreground"
+      {/* Main Sticky Institutional Header */}
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+        <div className="mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <Link to="/" className="flex items-center gap-3 min-w-0">
+            {settings.logoUrl ? (
+              <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
+                <img
+                  src={settings.logoUrl || "/favicon.png"}
+                  alt={settings.orgSubtitle}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            ) : (
+              <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-base shadow-xs">
+                JUH
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
+                {settings.orgSubtitle}
+              </p>
+              <p
+                className="text-base sm:text-xl font-bold leading-tight text-slate-900 truncate"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Registration Received
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Thank you, {submittedName}. Your Rafeeq volunteer details have been recorded.
+                <span className="whitespace-nowrap">{settings.portalTitle}</span>{" "}
+                <span className="hidden sm:inline font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
+                  | {settings.portalTagline}
+                </span>
               </p>
+            </div>
+          </Link>
+
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700">
+            <a
+              href="#why-rafeeq"
+              className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
+            >
+              Why Rafeeq
+            </a>
+            <a
+              href="#about"
+              className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
+            >
+              About Rafeeq
+            </a>
+            <a
+              href="#initiatives"
+              className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
+            >
+              Areas of Service
+            </a>
+            <a
+              href="#how-it-works"
+              className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
+            >
+              How It Works
+            </a>
+          </nav>
+
+          <Button
+            asChild
+            className="h-10 shrink-0 bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm px-4 rounded-lg"
+          >
+            <Link to="/register">
+              <span className="sm:hidden">Join Now</span>
+              <span className="hidden sm:inline">Join as Volunteer</span>
+              <ArrowRight className="ml-1.5 size-4" />
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0B4F32] via-[#094229] to-[#052919] text-white">
+        <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:gap-10 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-20">
+          <div className="space-y-5 sm:space-y-6 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#F0D678]">
+              <ShieldCheck className="size-4 shrink-0 text-[#D4AF37]" />
+              <span>
+                Official Grassroots Volunteer Initiative • {settings.orgSubtitle}
+              </span>
+            </div>
+
+            <h1
+              className="text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Be a <span className="text-[#E6C65C]">Rafeeq</span> in Service of
+              Your Community &amp; Nation
+            </h1>
+
+            <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-100/95">
+              Rafeeq connects dedicated citizens, professionals, students, and
+              social workers with local {settings.orgSubtitle} units across
+              every state, city, and neighbourhood mosque for rapid humanitarian
+              relief, education, and civic welfare.
+            </p>
+
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <Button
-                type="button"
-                variant="outline"
-                className="mt-6"
-                onClick={() => setSubmittedName(null)}
+                asChild
+                size="lg"
+                className="bg-[#D4AF37] hover:bg-[#C29D2B] text-slate-950 font-bold text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
               >
-                Register another Rafeeq
+                <Link to="/register">
+                  Register as a Volunteer
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-emerald-300/50 bg-transparent text-white hover:bg-white/10 hover:text-white text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
+              >
+                <a href="#why-rafeeq">Why Rafeeq?</a>
               </Button>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-5">
-              <div className="space-y-1.5">
-                <Label htmlFor="fullName">Full Name *</Label>
-                <Input
-                  id="fullName"
-                  name="fullName"
-                  autoComplete="name"
-                  placeholder="e.g. Mohammad Tariq"
-                  value={values.fullName}
-                  onChange={(e) => updateField("fullName", e.target.value)}
-                  aria-invalid={Boolean(fieldErrors.fullName)}
-                />
-                {fieldErrors.fullName && (
-                  <p className="text-sm text-destructive">{fieldErrors.fullName}</p>
-                )}
-              </div>
+          </div>
 
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone">Mobile Number *</Label>
-                  <Input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+91 98765 43210"
-                    value={values.phone}
-                    onChange={(e) => updateField("phone", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.phone)}
-                  />
-                  {fieldErrors.phone && (
-                    <p className="text-sm text-destructive">{fieldErrors.phone}</p>
-                  )}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-emerald-700/60 bg-[#073822]/90 p-6 sm:p-8 shadow-xl backdrop-blur">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+                Legacy &amp; Reach
+              </p>
+              <h2
+                className="mt-1.5 text-xl sm:text-2xl font-bold text-white"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Organised at the Mohalla &amp; Mosque Level
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-emerald-100/85">
+                By mapping volunteers by pincode, area, and nearest mosque, local
+                coordinators can mobilize trained hands within minutes during
+                emergencies and welfare drives.
+              </p>
+
+              <div className="mt-6 grid grid-cols-2 gap-5 border-t border-emerald-800/80 pt-6">
+                <div>
+                  <p className="text-2xl sm:text-3xl font-bold text-[#E6C65C]">
+                    100+ Yrs
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
+                    National Service Heritage
+                  </p>
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">Email Address (Optional)</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="name@example.com"
-                    value={values.email}
-                    onChange={(e) => updateField("email", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.email)}
-                  />
-                  {fieldErrors.email && (
-                    <p className="text-sm text-destructive">{fieldErrors.email}</p>
-                  )}
+                <div>
+                  <p className="text-2xl sm:text-3xl font-bold text-[#E6C65C]">
+                    28+ States
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
+                    &amp; Union Territories Covered
+                  </p>
                 </div>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="city">City / District *</Label>
-                  <Input
-                    id="city"
-                    name="city"
-                    autoComplete="address-level2"
-                    placeholder="e.g. New Delhi"
-                    value={values.city}
-                    onChange={(e) => updateField("city", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.city)}
-                  />
-                  {fieldErrors.city && (
-                    <p className="text-sm text-destructive">{fieldErrors.city}</p>
-                  )}
+                <div>
+                  <p className="text-lg sm:text-xl font-bold text-[#E6C65C]">
+                    Mosque-Linked
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
+                    Hyper-local Neighbourhood Units
+                  </p>
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="state">State *</Label>
-                  <Input
-                    id="state"
-                    name="state"
-                    autoComplete="address-level1"
-                    placeholder="e.g. Delhi"
-                    value={values.state}
-                    onChange={(e) => updateField("state", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.state)}
-                  />
-                  {fieldErrors.state && (
-                    <p className="text-sm text-destructive">{fieldErrors.state}</p>
-                  )}
+                <div>
+                  <p className="text-lg sm:text-xl font-bold text-[#E6C65C]">
+                    Skill-Based
+                  </p>
+                  <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
+                    Doctors, Lawyers, Teachers &amp; Youth
+                  </p>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="serviceArea">Area of Service *</Label>
-                <Select
-                  value={values.serviceArea}
-                  onValueChange={(val) =>
-                    updateField("serviceArea", val as RafeeqFormInput["serviceArea"])
-                  }
-                >
-                  <SelectTrigger id="serviceArea" aria-invalid={Boolean(fieldErrors.serviceArea)}>
-                    <SelectValue placeholder="Select an area of service" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SERVICE_AREAS.map((area) => (
-                      <SelectItem key={area} value={area}>
-                        {area}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldErrors.serviceArea && (
-                  <p className="text-sm text-destructive">{fieldErrors.serviceArea}</p>
-                )}
-              </div>
+      {/* Why Rafeeq & Meaning of Rafeeq */}
+      <section
+        id="why-rafeeq"
+        className="border-b border-slate-200 bg-white py-12 sm:py-16"
+      >
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+            <div className="lg:col-span-6 space-y-3.5">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
+                Meaning &amp; Purpose
+              </p>
+              <h2
+                className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight"
+                style={{ fontFamily: "var(--font-display)" }}
+              >
+                Why Rafeeq? The Meaning of a True Friend
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                The word <strong className="text-slate-900">Rafeeq</strong>{" "}
+                literally means <strong className="text-[#0B4F32]">Friend</strong>{" "}
+                or <strong className="text-[#0B4F32]">Companion</strong>—someone
+                who stands beside people in need rather than watching from afar.
+              </p>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                <strong>{settings.portalTitle}</strong> exists to turn everyday
+                compassion into timely, organized action across{" "}
+                {settings.orgSubtitle}&rsquo;s local network so help reaches
+                families quickly and reliably.
+              </p>
+            </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="notes">Skills or Availability (Optional)</Label>
-                <Textarea
-                  id="notes"
-                  name="notes"
-                  rows={3}
-                  placeholder="Share any relevant skills, languages, or days you are available."
-                  value={values.notes}
-                  onChange={(e) => updateField("notes", e.target.value)}
-                  aria-invalid={Boolean(fieldErrors.notes)}
-                />
-                {fieldErrors.notes && (
-                  <p className="text-sm text-destructive">{fieldErrors.notes}</p>
-                )}
-              </div>
-
-              {submitError && (
-                <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
-                  {submitError}
+            <div className="lg:col-span-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-5">
+                <div className="mb-2.5 flex size-9 items-center justify-center rounded-lg bg-emerald-100 text-[#0B4F32] font-bold text-xs">
+                  01
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  A Friend in Crisis
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Stands with communities during emergencies, relief drives, and
+                  urgent local needs with dependable support.
                 </p>
-              )}
+              </div>
 
-              <Button type="submit" className="w-full" size="lg" disabled={submitting}>
-                {submitting ? "Submitting..." : "Register as Rafeeq"}
-              </Button>
-            </form>
-          )}
-        </section>
-      </div>
-    </main>
+              <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-5">
+                <div className="mb-2.5 flex size-9 items-center justify-center rounded-lg bg-emerald-100 text-[#0B4F32] font-bold text-xs">
+                  02
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Organized Action
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Channels willing volunteers into structured tasks so efforts
+                  stay coordinated instead of scattered.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-5">
+                <div className="mb-2.5 flex size-9 items-center justify-center rounded-lg bg-emerald-100 text-[#0B4F32] font-bold text-xs">
+                  03
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Local Reach
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Connects volunteers close to their own neighborhoods so help
+                  arrives fast without long delays.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-5">
+                <div className="mb-2.5 flex size-9 items-center justify-center rounded-lg bg-emerald-100 text-[#0B4F32] font-bold text-xs">
+                  04
+                </div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Shared Responsibility
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Encourages practical civic care, service, and solidarity for
+                  everyone in the community.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* About Section */}
+      <section
+        id="about"
+        className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="space-y-4 lg:col-span-6">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
+              About the Initiative
+            </p>
+            <h2
+              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 leading-tight"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Strengthening Community Resilience Through Organized Volunteering
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              <strong>Rafeeq</strong> (meaning <em>Friend</em>) is{" "}
+              {settings.orgSubtitle}’s structured volunteer registry designed
+              to bring together compassionate individuals from every walk of
+              life.
+            </p>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Every registration links your residential area, pincode, and
+              nearest mosque with regional coordinators so relief work,
+              educational mentoring, and community welfare reach the last mile
+              without delay.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-[#0B4F32]/10 text-[#0B4F32]">
+                <Building2 className="size-5" />
+              </div>
+              <h3 className="mt-3.5 text-base font-bold text-slate-900">
+                Local Unit Coordination
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Connect directly with your nearest mosque committee and city-level
+                volunteers.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-[#0B4F32]/10 text-[#0B4F32]">
+                <Users className="size-5" />
+              </div>
+              <h3 className="mt-3.5 text-base font-bold text-slate-900">
+                Open to All Citizens
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Students, educators, healthcare workers, engineers, and business
+                owners are all welcome.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-[#0B4F32]/10 text-[#0B4F32]">
+                <Phone className="size-5" />
+              </div>
+              <h3 className="mt-3.5 text-base font-bold text-slate-900">
+                Direct WhatsApp Alerts
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Receive timely local welfare and relief mobilization updates in
+                your district.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-[#0B4F32]/10 text-[#0B4F32]">
+                <ShieldCheck className="size-5" />
+              </div>
+              <h3 className="mt-3.5 text-base font-bold text-slate-900">
+                Verified &amp; Protected Records
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                Volunteer contact details are used strictly for welfare
+                coordination.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Areas of Service */}
+      <section
+        id="initiatives"
+        className="border-y border-slate-200 bg-white py-12 sm:py-16"
+      >
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
+              Key Pillars of Service
+            </p>
+            <h2
+              className="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              Where Rafeeq Volunteers Serve
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICE_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-6 transition-shadow hover:shadow-md"
+                >
+                  <div className="flex size-11 items-center justify-center rounded-lg bg-[#0B4F32]/10 text-[#0B4F32]">
+                    <Icon className="size-5" />
+                  </div>
+                  <h3 className="mt-4 text-base sm:text-lg font-bold text-slate-900">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {pillar.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works + CTA Banner */}
+      <section
+        id="how-it-works"
+        className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <div className="rounded-2xl border border-emerald-900/15 bg-emerald-50/70 p-6 sm:p-10">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
+            Simple 3-Step Onboarding
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="flex gap-3.5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0B4F32] text-sm font-bold text-white">
+                1
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Complete the Volunteer Form
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Open the registration page and fill in your contact details,
+                  locality, nearest mosque, and background.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3.5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0B4F32] text-sm font-bold text-white">
+                2
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Local Unit Mapping
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Your profile is mapped to your city, pincode, and nearest
+                  mosque coordination circle.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3.5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0B4F32] text-sm font-bold text-white">
+                3
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Serve in Local Drives
+                </h3>
+                <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                  Participate in relief efforts, educational guidance, and
+                  community service initiatives near you.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 border-t border-emerald-900/10 pt-6">
+            <div>
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                Ready to join the Rafeeq network?
+              </h3>
+              <p className="mt-0.5 text-sm text-slate-600">
+                It takes less than 2 minutes to complete your volunteer profile.
+              </p>
+            </div>
+            <Button
+              asChild
+              size="lg"
+              className="bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
+            >
+              <Link to="/register">
+                Open Volunteer Registration Form
+                <ArrowRight className="ml-2 size-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Institutional Footer */}
+      <footer className="mt-auto bg-[#073822] text-emerald-100/90 border-t border-emerald-900">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+              {settings.orgSubtitle}
+            </p>
+            <h3
+              className="mt-1 text-lg sm:text-xl font-bold text-white"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {settings.portalTitle} Volunteer Network
+            </h3>
+            <p className="mt-2.5 text-sm text-emerald-200/85 leading-relaxed">
+              {settings.footerAbout}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider text-white">
+              Quick Links
+            </h4>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <a href="#why-rafeeq" className="hover:text-white">
+                  Why Rafeeq? (Meaning)
+                </a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-white">
+                  About Rafeeq
+                </a>
+              </li>
+              <li>
+                <a href="#initiatives" className="hover:text-white">
+                  Areas of Service
+                </a>
+              </li>
+              <li>
+                <Link to="/register" className="hover:text-white">
+                  Volunteer Registration Form
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/dashboard"
+                  className="font-semibold text-[#E6C65C] hover:underline"
+                >
+                  Member Portal →
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider text-white">
+              Central Office &amp; Official Portal
+            </h4>
+            <p className="mt-3 text-sm text-emerald-200/85 leading-relaxed">
+              {settings.address}
+            </p>
+            {settings.contactPhone && (
+              <p className="mt-2 text-sm text-emerald-200/85">
+                <span className="font-semibold text-white">Phone: </span>
+                <a
+                  href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
+                  className="hover:text-white hover:underline"
+                >
+                  {settings.contactPhone}
+                </a>
+              </p>
+            )}
+            {settings.contactEmail && (
+              <p className="mt-1 text-sm text-emerald-200/85">
+                <span className="font-semibold text-white">Email: </span>
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="hover:text-white hover:underline break-all"
+                >
+                  {settings.contactEmail}
+                </a>
+              </p>
+            )}
+            <a
+              href={settings.officialWebsite}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2.5 inline-block text-sm font-semibold text-[#E6C65C] hover:underline"
+            >
+              Visit Official Website ({settings.officialWebsiteLabel}) →
+            </a>
+          </div>
+        </div>
+        <div className="border-t border-emerald-900/80 py-4 text-center text-xs sm:text-sm text-emerald-300/75 px-4">
+          © {new Date().getFullYear()} {settings.orgSubtitle} —{" "}
+          {settings.portalTitle} Volunteer Initiative. All rights reserved.
+        </div>
+      </footer>
+    </div>
   );
 }
