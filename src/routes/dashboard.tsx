@@ -33,7 +33,7 @@ import {
   saveSiteSettings,
   type SiteSettings,
 } from "@/lib/site-settings";
-import { supabaseClient } from "@/lib/supabase.client";
+import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
