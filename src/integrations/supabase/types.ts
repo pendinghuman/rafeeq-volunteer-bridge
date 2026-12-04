@@ -31,11 +31,13 @@ export type Database = {
           profession: string | null
           qualification: string | null
           service_area: string | null
+          service_area: string
           state: string
           street_name: string | null
           whatsapp_phone: string | null
           willing_to_contribute: boolean
         }
+        ComputedFields: never
         Insert: {
           area_name?: string | null
           city: string
@@ -52,6 +54,7 @@ export type Database = {
           profession?: string | null
           qualification?: string | null
           service_area?: string | null
+          service_area: string
           state: string
           street_name?: string | null
           whatsapp_phone?: string | null
@@ -73,6 +76,7 @@ export type Database = {
           profession?: string | null
           qualification?: string | null
           service_area?: string | null
+          service_area?: string
           state?: string
           street_name?: string | null
           whatsapp_phone?: string | null
