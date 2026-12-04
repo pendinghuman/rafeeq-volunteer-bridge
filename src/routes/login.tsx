@@ -21,7 +21,26 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
-    meta: [{ title: "Member Login – Rafeeq (Jamiat Ulama-i-Hind)" }],
+    meta: [
+      { title: "Member Login — Rafeeq | Jamiat Ulama-i-Hind" },
+      {
+        name: "description",
+        content:
+          "Sign in to the Rafeeq coordinator and member portal to access volunteer records and manage portal settings.",
+      },
+      {
+        property: "og:title",
+        content: "Member Login — Rafeeq | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Sign in to the Rafeeq coordinator and member portal to access volunteer records and manage portal settings.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/login" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/login" }],
   }),
   component: MemberLoginPage,
 });

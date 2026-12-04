@@ -45,7 +45,24 @@ export const Route = createFileRoute("/dashboard")({
       {
         title: "Member Dashboard — Rafeeq | Jamiat Ulama-i-Hind",
       },
+      {
+        name: "description",
+        content:
+          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+      },
+      {
+        property: "og:title",
+        content: "Member Dashboard — Rafeeq | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/dashboard" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/dashboard" }],
   }),
   component: RafeeqDashboardPage,
 });

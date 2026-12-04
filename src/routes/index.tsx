@@ -32,7 +32,19 @@ export const Route = createFileRoute("/")({
         content:
           "Join Rafeeq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
       },
+      {
+        property: "og:title",
+        content: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Join Rafeeq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/" }],
   }),
   component: RafeeqLandingPage,
 });
