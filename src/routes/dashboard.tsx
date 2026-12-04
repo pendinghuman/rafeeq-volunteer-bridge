@@ -135,7 +135,14 @@ function RafeeqDashboardPage() {
     setError(null);
     try {
       const data = await getRafeeqRegistrations();
-      setRows((data ?? []) as RafeeqRegistrationRow[]);
+      setRows(
+        (data ?? []).map((row) => ({
+          ...row,
+          willing_to_contribute: Boolean(
+            row.willing_to_contribute_time || row.willing_to_contribute_financially,
+          ),
+        })),
+      );
     } catch (err) {
       setError(
         err instanceof Error
