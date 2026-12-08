@@ -19,6 +19,8 @@ import {
   loadSiteSettings,
   type SiteSettings,
 } from "@/lib/site-settings";
+import { useLanguage } from "@/lib/language";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -42,7 +44,7 @@ const SERVICE_PILLARS = [
     icon: HandHeart,
     title: "Disaster Relief & Rehabilitation",
     description:
-      "Immediate ground response, emergency food kits, medical aid, and housing rehabilitation across affected districts.",
+    "Immediate ground response, emergency food kits, medical aid, and housing rehabilitation across affected districts.",
   },
   {
     icon: BookOpen,
@@ -65,6 +67,7 @@ const SERVICE_PILLARS = [
 ];
 
 function RafeeqLandingPage() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
   useEffect(() => {
@@ -95,20 +98,20 @@ function RafeeqLandingPage() {
             </a>
           </div>
           <span className="text-emerald-200/90">
-            Est. 1919 • Service to Humanity
+            {t("Est. 1919 • Service to Humanity")}
           </span>
         </div>
       </div>
 
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             {settings.logoUrl ? (
               <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
                 <img
                   src={settings.logoUrl || "/favicon.png"}
-                  alt={settings.orgSubtitle}
+                  alt={t(settings.orgSubtitle)}
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -119,15 +122,17 @@ function RafeeqLandingPage() {
             )}
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
-                {settings.orgSubtitle}
+                {t(settings.orgSubtitle)}
               </p>
               <p
                 className="text-base sm:text-xl font-bold leading-tight text-slate-900 truncate"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                <span className="whitespace-nowrap">{settings.portalTitle}</span>{" "}
+                <span className="whitespace-nowrap">
+                  {t(settings.portalTitle)}
+                </span>{" "}
                 <span className="hidden sm:inline font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
-                  | {settings.portalTagline}
+                  | {t(settings.portalTagline)}
                 </span>
               </p>
             </div>
@@ -138,38 +143,43 @@ function RafeeqLandingPage() {
               href="#why-rafeeq"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              Why Rafiq
+              {t("Why Rafiq")}
             </a>
             <a
               href="#about"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              About Rafiq
+              {t("About Rafiq")}
             </a>
             <a
               href="#initiatives"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              Areas of Service
+              {t("Areas of Service")}
             </a>
             <a
               href="#how-it-works"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              How It Works
+              {t("How It Works")}
             </a>
           </nav>
 
-          <Button
-            asChild
-            className="h-10 shrink-0 bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm px-4 rounded-lg"
-          >
-            <Link to="/register">
-              <span className="sm:hidden">Join Now</span>
-              <span className="hidden sm:inline">Join as Volunteer</span>
-              <ArrowRight className="ml-1.5 size-4" />
-            </Link>
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher />
+            <Button
+              asChild
+              className="h-10 shrink-0 bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm px-3 sm:px-4 rounded-lg"
+            >
+              <Link to="/register">
+                <span className="sm:hidden">{t("Join Now")}</span>
+                <span className="hidden sm:inline">
+                  {t("Join as Volunteer")}
+                </span>
+                <ArrowRight className="ml-1.5 size-4" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -180,7 +190,8 @@ function RafeeqLandingPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#F0D678]">
               <ShieldCheck className="size-4 shrink-0 text-[#D4AF37]" />
               <span>
-                Official Grassroots Volunteer Initiative • {settings.orgSubtitle}
+                {t("Official Grassroots Volunteer Initiative • ")}
+                {t(settings.orgSubtitle)}
               </span>
             </div>
 
@@ -188,15 +199,17 @@ function RafeeqLandingPage() {
               className="text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Be a <span className="text-[#E6C65C]">Rafiq</span> in Service of
-              Your Community &amp; Nation
+              {t("Be a Rafiq in Service of Your Community & Nation")}
             </h1>
 
             <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-100/95">
-              Rafiq connects dedicated citizens, professionals, students, and
-              social workers with local {settings.orgSubtitle} units across
-              every state, city, and neighbourhood mosque for rapid humanitarian
-              relief, education, and civic welfare.
+              {t(
+                "Rafiq connects dedicated citizens, professionals, students, and social workers with local ",
+              )}
+              {t(settings.orgSubtitle)}
+              {t(
+                " units across every state, city, and neighbourhood mosque for rapid humanitarian relief, education, and civic welfare.",
+              )}
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
@@ -206,7 +219,7 @@ function RafeeqLandingPage() {
                 className="bg-[#D4AF37] hover:bg-[#C29D2B] text-slate-950 font-bold text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
               >
                 <Link to="/register">
-                  Register as a Volunteer
+                  {t("Register as a Volunteer")}
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
               </Button>
@@ -216,7 +229,7 @@ function RafeeqLandingPage() {
                 variant="outline"
                 className="border-emerald-300/50 bg-transparent text-white hover:bg-white/10 hover:text-white text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
               >
-                <a href="#why-rafeeq">Why Rafiq?</a>
+                <a href="#why-rafeeq">{t("Why Rafiq?")}</a>
               </Button>
             </div>
           </div>
@@ -224,51 +237,51 @@ function RafeeqLandingPage() {
           <div className="lg:col-span-5">
             <div className="rounded-2xl border border-emerald-700/60 bg-[#073822]/90 p-6 sm:p-8 shadow-xl backdrop-blur">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
-                Legacy &amp; Reach
+                {t("Legacy & Reach")}
               </p>
               <h2
                 className="mt-1.5 text-xl sm:text-2xl font-bold text-white"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Organised at the Mohalla &amp; Mosque Level
+                {t("Organised at the Mohalla & Mosque Level")}
               </h2>
               <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-emerald-100/85">
-                By mapping volunteers by pincode, area, and nearest mosque, local
-                coordinators can mobilize trained hands within minutes during
-                emergencies and welfare drives.
+                {t(
+                  "By mapping volunteers by pincode, area, and nearest mosque, local coordinators can mobilize trained hands within minutes during emergencies and welfare drives.",
+                )}
               </p>
 
               <div className="mt-6 grid grid-cols-2 gap-5 border-t border-emerald-800/80 pt-6">
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-[#E6C65C]">
-                    100+ Yrs
+                    {t("100+ Yrs")}
                   </p>
                   <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
-                    National Service Heritage
+                    {t("National Service Heritage")}
                   </p>
                 </div>
                 <div>
                   <p className="text-2xl sm:text-3xl font-bold text-[#E6C65C]">
-                    28+ States
+                    {t("28+ States")}
                   </p>
                   <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
-                    &amp; Union Territories Covered
+                    {t("& Union Territories Covered")}
                   </p>
                 </div>
                 <div>
                   <p className="text-lg sm:text-xl font-bold text-[#E6C65C]">
-                    Mosque-Linked
+                    {t("Mosque-Linked")}
                   </p>
                   <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
-                    Hyper-local Neighbourhood Units
+                    {t("Hyper-local Neighbourhood Units")}
                   </p>
                 </div>
                 <div>
                   <p className="text-lg sm:text-xl font-bold text-[#E6C65C]">
-                    Skill-Based
+                    {t("Skill-Based")}
                   </p>
                   <p className="mt-1 text-xs sm:text-sm text-emerald-200/85">
-                    Doctors, Lawyers, Teachers &amp; Youth
+                    {t("Doctors, Lawyers, Teachers & Youth")}
                   </p>
                 </div>
               </div>
@@ -286,25 +299,26 @@ function RafeeqLandingPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
             <div className="lg:col-span-6 space-y-3.5">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
-                Meaning &amp; Purpose
+                {t("Meaning & Purpose")}
               </p>
               <h2
                 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Why Rafiq? The Meaning of a True Friend
+                {t("Why Rafiq? The Meaning of a True Friend")}
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                The word <strong className="text-slate-900">Rafiq</strong>{" "}
-                literally means <strong className="text-[#0B4F32]">Friend</strong>{" "}
-                or <strong className="text-[#0B4F32]">Companion</strong>—someone
-                who stands beside people in need rather than watching from afar.
+                {t(
+                  "The word Rafiq literally means Friend or Companion—someone who stands beside people in need rather than watching from afar.",
+                )}
               </p>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                <strong>{settings.portalTitle}</strong> exists to turn everyday
-                compassion into timely, organized action across{" "}
-                {settings.orgSubtitle}&rsquo;s local network so help reaches
-                families quickly and reliably.
+                <strong>{t(settings.portalTitle)}</strong>{" "}
+                {t(
+                  "exists to turn everyday compassion into timely, organized action across",
+                )}{" "}
+                {t(settings.orgSubtitle)}{" "}
+                {t("’s local network so help reaches families quickly and reliably.")}
               </p>
             </div>
 
@@ -314,11 +328,12 @@ function RafeeqLandingPage() {
                   01
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
-                  A Friend in Crisis
+                  {t("A Friend in Crisis")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Stands with communities during emergencies, relief drives, and
-                  urgent local needs with dependable support.
+                  {t(
+                    "Stands with communities during emergencies, relief drives, and urgent local needs with dependable support.",
+                  )}
                 </p>
               </div>
 
@@ -327,11 +342,12 @@ function RafeeqLandingPage() {
                   02
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Organized Action
+                  {t("Organized Action")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Channels willing volunteers into structured tasks so efforts
-                  stay coordinated instead of scattered.
+                  {t(
+                    "Channels willing volunteers into structured tasks so efforts stay coordinated instead of scattered.",
+                  )}
                 </p>
               </div>
 
@@ -340,11 +356,12 @@ function RafeeqLandingPage() {
                   03
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Local Reach
+                  {t("Local Reach")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Connects volunteers close to their own neighborhoods so help
-                  arrives fast without long delays.
+                  {t(
+                    "Connects volunteers close to their own neighborhoods so help arrives fast without long delays.",
+                  )}
                 </p>
               </div>
 
@@ -353,11 +370,12 @@ function RafeeqLandingPage() {
                   04
                 </div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Shared Responsibility
+                  {t("Shared Responsibility")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Encourages practical civic care, service, and solidarity for
-                  everyone in the community.
+                  {t(
+                    "Encourages practical civic care, service, and solidarity for everyone in the community.",
+                  )}
                 </p>
               </div>
             </div>
@@ -373,25 +391,25 @@ function RafeeqLandingPage() {
         <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center">
           <div className="space-y-4 lg:col-span-6">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
-              About the Initiative
+              {t("About the Initiative")}
             </p>
             <h2
               className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 leading-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Strengthening Community Resilience Through Organized Volunteering
+              {t(
+                "Strengthening Community Resilience Through Organized Volunteering",
+              )}
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              <strong>Rafiq</strong> (meaning <em>Friend</em>) is{" "}
-              {settings.orgSubtitle}’s structured volunteer registry designed
-              to bring together compassionate individuals from every walk of
-              life.
+              {t(
+                "Rafiq (meaning Friend) is Jamiat Ulama-i-Hind’s structured volunteer registry designed to bring together compassionate individuals from every walk of life.",
+              )}
             </p>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Every registration links your residential area, pincode, and
-              nearest mosque with regional coordinators so relief work,
-              educational mentoring, and community welfare reach the last mile
-              without delay.
+              {t(
+                "Every registration links your residential area, pincode, and nearest mosque with regional coordinators so relief work, educational mentoring, and community welfare reach the last mile without delay.",
+              )}
             </p>
           </div>
 
@@ -401,11 +419,12 @@ function RafeeqLandingPage() {
                 <Building2 className="size-5" />
               </div>
               <h3 className="mt-3.5 text-base font-bold text-slate-900">
-                Local Unit Coordination
+                {t("Local Unit Coordination")}
               </h3>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Connect directly with your nearest mosque committee and city-level
-                volunteers.
+                {t(
+                  "Connect directly with your nearest mosque committee and city-level volunteers.",
+                )}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -413,11 +432,12 @@ function RafeeqLandingPage() {
                 <Users className="size-5" />
               </div>
               <h3 className="mt-3.5 text-base font-bold text-slate-900">
-                Open to All Citizens
+                {t("Open to All Citizens")}
               </h3>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Students, educators, healthcare workers, engineers, and business
-                owners are all welcome.
+                {t(
+                  "Students, educators, healthcare workers, engineers, and business owners are all welcome.",
+                )}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -425,11 +445,12 @@ function RafeeqLandingPage() {
                 <Phone className="size-5" />
               </div>
               <h3 className="mt-3.5 text-base font-bold text-slate-900">
-                Direct WhatsApp Alerts
+                {t("Direct WhatsApp Alerts")}
               </h3>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Receive timely local welfare and relief mobilization updates in
-                your district.
+                {t(
+                  "Receive timely local welfare and relief mobilization updates in your district.",
+                )}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -437,11 +458,12 @@ function RafeeqLandingPage() {
                 <ShieldCheck className="size-5" />
               </div>
               <h3 className="mt-3.5 text-base font-bold text-slate-900">
-                Verified &amp; Protected Records
+                {t("Verified & Protected Records")}
               </h3>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                Volunteer contact details are used strictly for welfare
-                coordination.
+                {t(
+                  "Volunteer contact details are used strictly for welfare coordination.",
+                )}
               </p>
             </div>
           </div>
@@ -456,13 +478,13 @@ function RafeeqLandingPage() {
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
-              Key Pillars of Service
+              {t("Key Pillars of Service")}
             </p>
             <h2
               className="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Where Rafiq Volunteers Serve
+              {t("Where Rafiq Volunteers Serve")}
             </h2>
           </div>
 
@@ -478,10 +500,10 @@ function RafeeqLandingPage() {
                     <Icon className="size-5" />
                   </div>
                   <h3 className="mt-4 text-base sm:text-lg font-bold text-slate-900">
-                    {pillar.title}
+                    {t(pillar.title)}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {pillar.description}
+                    {t(pillar.description)}
                   </p>
                 </div>
               );
@@ -497,7 +519,7 @@ function RafeeqLandingPage() {
       >
         <div className="rounded-2xl border border-emerald-900/15 bg-emerald-50/70 p-6 sm:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
-            Simple 3-Step Onboarding
+            {t("Simple 3-Step Onboarding")}
           </p>
           <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="flex gap-3.5">
@@ -506,11 +528,12 @@ function RafeeqLandingPage() {
               </span>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Complete the Volunteer Form
+                  {t("Complete the Volunteer Form")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Open the registration page and fill in your contact details,
-                  locality, nearest mosque, and background.
+                  {t(
+                    "Open the registration page and fill in your contact details, locality, nearest mosque, and background.",
+                  )}
                 </p>
               </div>
             </div>
@@ -520,11 +543,12 @@ function RafeeqLandingPage() {
               </span>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Local Unit Mapping
+                  {t("Local Unit Mapping")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Your profile is mapped to your city, pincode, and nearest
-                  mosque coordination circle.
+                  {t(
+                    "Your profile is mapped to your city, pincode, and nearest mosque coordination circle.",
+                  )}
                 </p>
               </div>
             </div>
@@ -534,11 +558,12 @@ function RafeeqLandingPage() {
               </span>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Serve in Local Drives
+                  {t("Serve in Local Drives")}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-                  Participate in relief efforts, educational guidance, and
-                  community service initiatives near you.
+                  {t(
+                    "Participate in relief efforts, educational guidance, and community service initiatives near you.",
+                  )}
                 </p>
               </div>
             </div>
@@ -547,10 +572,12 @@ function RafeeqLandingPage() {
           <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 border-t border-emerald-900/10 pt-6">
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                Ready to join the Rafiq network?
+                {t("Ready to join the Rafiq network?")}
               </h3>
               <p className="mt-0.5 text-sm text-slate-600">
-                It takes less than 2 minutes to complete your volunteer profile.
+                {t(
+                  "It takes less than 2 minutes to complete your volunteer profile.",
+                )}
               </p>
             </div>
             <Button
@@ -559,7 +586,7 @@ function RafeeqLandingPage() {
               className="bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
             >
               <Link to="/register">
-                Open Volunteer Registration Form
+                {t("Open Volunteer Registration Form")}
                 <ArrowRight className="ml-2 size-4" />
               </Link>
             </Button>
@@ -572,42 +599,42 @@ function RafeeqLandingPage() {
         <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
-              {settings.orgSubtitle}
+              {t(settings.orgSubtitle)}
             </p>
             <h3
               className="mt-1 text-lg sm:text-xl font-bold text-white"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              {settings.portalTitle} Volunteer Network
+              {t(settings.portalTitle)} {t("Volunteer Network")}
             </h3>
             <p className="mt-2.5 text-sm text-emerald-200/85 leading-relaxed">
-              {settings.footerAbout}
+              {t(settings.footerAbout)}
             </p>
           </div>
 
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white">
-              Quick Links
+              {t("Quick Links")}
             </h4>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a href="#why-rafeeq" className="hover:text-white">
-                  Why Rafiq? (Meaning)
+                  {t("Why Rafiq? (Meaning)")}
                 </a>
               </li>
               <li>
                 <a href="#about" className="hover:text-white">
-                  About Rafiq
+                  {t("About Rafiq")}
                 </a>
               </li>
               <li>
                 <a href="#initiatives" className="hover:text-white">
-                  Areas of Service
+                  {t("Areas of Service")}
                 </a>
               </li>
               <li>
                 <Link to="/register" className="hover:text-white">
-                  Volunteer Registration Form
+                  {t("Volunteer Registration Form")}
                 </Link>
               </li>
               <li>
@@ -615,7 +642,7 @@ function RafeeqLandingPage() {
                   to="/dashboard"
                   className="font-semibold text-[#E6C65C] hover:underline"
                 >
-                  Member Portal →
+                  {t("Member Portal →")}
                 </Link>
               </li>
             </ul>
@@ -623,14 +650,14 @@ function RafeeqLandingPage() {
 
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-white">
-              Central Office &amp; Official Portal
+              {t("Central Office & Official Portal")}
             </h4>
             <p className="mt-3 text-sm text-emerald-200/85 leading-relaxed">
               {settings.address}
             </p>
             {settings.contactPhone && (
               <p className="mt-2 text-sm text-emerald-200/85">
-                <span className="font-semibold text-white">Phone: </span>
+                <span className="font-semibold text-white">{t("Phone: ")}</span>
                 <a
                   href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
                   className="hover:text-white hover:underline"
@@ -641,7 +668,7 @@ function RafeeqLandingPage() {
             )}
             {settings.contactEmail && (
               <p className="mt-1 text-sm text-emerald-200/85">
-                <span className="font-semibold text-white">Email: </span>
+                <span className="font-semibold text-white">{t("Email: ")}</span>
                 <a
                   href={`mailto:${settings.contactEmail}`}
                   className="hover:text-white hover:underline break-all"
@@ -656,13 +683,16 @@ function RafeeqLandingPage() {
               rel="noreferrer"
               className="mt-2.5 inline-block text-sm font-semibold text-[#E6C65C] hover:underline"
             >
-              Visit Official Website ({settings.officialWebsiteLabel}) →
+              {t("Visit Official Website (")}
+              {settings.officialWebsiteLabel}
+              {t(") →")}
             </a>
           </div>
         </div>
         <div className="border-t border-emerald-900/80 py-4 text-center text-xs sm:text-sm text-emerald-300/75 px-4">
-          © {new Date().getFullYear()} {settings.orgSubtitle} —{" "}
-          {settings.portalTitle} Volunteer Initiative. All rights reserved.
+          © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
+          {t(settings.portalTitle)}
+          {t(" Volunteer Initiative. All rights reserved.")}
         </div>
       </footer>
     </div>

@@ -163,3 +163,16 @@
     line-height: 1.6;
   }
 }
+
+html[lang="ur"] {
+  --font-display: "Noto Nastaliq Urdu", serif;
+  --font-sans: "Noto Nastaliq Urdu", serif;
+}
+
+html[lang="ur"] body {
+  line-height: 2;
+}
+
+html[lang="ur"] :is(h1, h2, h3, h4, p, label, button, th, td) {
+  line-height: 1.8;
+}

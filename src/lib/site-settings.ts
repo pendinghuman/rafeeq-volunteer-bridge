@@ -13,6 +13,14 @@ export interface SiteSettings {
 
 const STORAGE_KEY = "rafeeq_site_settings_v1";
 
+function normalizePortalTitle(title: string): string {
+  return title.replace(/\b(?:Rafeeq|Refeeq)\b/gi, (name) => {
+    if (name === name.toUpperCase()) return "RAFIQ";
+    if (name === name.toLowerCase()) return "rafiq";
+    return "Rafiq";
+  });
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logoUrl: "/favicon.png",
   orgSubtitle: "Jamiat Ulama-i-Hind",
@@ -36,6 +44,10 @@ export function loadSiteSettings(): SiteSettings {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...parsed,
+      portalTitle:
+        typeof parsed.portalTitle === "string"
+          ? normalizePortalTitle(parsed.portalTitle)
+          : DEFAULT_SITE_SETTINGS.portalTitle,
       logoUrl:
         parsed.logoUrl && parsed.logoUrl.trim().length > 0
           ? parsed.logoUrl
@@ -50,6 +62,7 @@ export function saveSiteSettings(next: SiteSettings): void {
   if (typeof window === "undefined") return;
   const normalized: SiteSettings = {
     ...next,
+    portalTitle: normalizePortalTitle(next.portalTitle),
     logoUrl:
       next.logoUrl && next.logoUrl.trim().length > 0
         ? next.logoUrl

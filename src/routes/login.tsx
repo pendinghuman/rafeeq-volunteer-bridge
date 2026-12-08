@@ -15,6 +15,8 @@ import {
   loadSiteSettings,
   type SiteSettings,
 } from "@/lib/site-settings";
+import { useLanguage } from "@/lib/language";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/login")({
 });
 
 function MemberLoginPage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [email, setEmail] = useState("");
@@ -60,7 +63,9 @@ function MemberLoginPage() {
     setError(null);
 
     if (!email.trim() || !password) {
-      setError("Please enter both your email address and password.");
+      setError(
+        t("Please enter both your email address and password."),
+      );
       return;
     }
 
@@ -72,7 +77,7 @@ function MemberLoginPage() {
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError(t(signInError.message));
         return;
       }
 
@@ -80,8 +85,8 @@ function MemberLoginPage() {
     } catch (err) {
       setError(
         err instanceof Error
-          ? err.message
-          : "Unable to sign in. Please check your credentials.",
+          ? t(err.message)
+          : t("Unable to sign in. Please check your credentials."),
       );
     } finally {
       setSubmitting(false);
@@ -109,48 +114,53 @@ function MemberLoginPage() {
             </a>
           </div>
           <span className="font-semibold text-[#E6C65C] shrink-0">
-            Authorized Member Access
+            {t("Authorized Member Access")}
           </span>
         </div>
       </div>
 
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl flex-row items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3 min-w-0">
             <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
               <img
                 src={settings.logoUrl || "/favicon.png"}
-                alt={settings.orgSubtitle}
+                alt={t(settings.orgSubtitle)}
                 className="h-full w-full object-contain"
               />
             </div>
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
-                {settings.orgSubtitle}
+                {t(settings.orgSubtitle)}
               </p>
               <p
                 className="text-base sm:text-xl font-bold leading-tight text-slate-900 truncate"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                <span className="whitespace-nowrap">{settings.portalTitle}</span>{" "}
+                <span className="whitespace-nowrap">
+                  {t(settings.portalTitle)}
+                </span>{" "}
                 <span className="hidden sm:inline font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
-                  | {settings.portalTagline}
+                  | {t(settings.portalTagline)}
                 </span>
               </p>
             </div>
           </Link>
 
-          <Button
-            asChild
-            variant="outline"
-            className="h-10 shrink-0 border-slate-300 bg-white px-4 text-sm font-semibold rounded-lg"
-          >
-            <Link to="/">
-              <ArrowLeft className="mr-1.5 size-4" />
-              Back to Home
-            </Link>
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <LanguageSwitcher />
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold rounded-lg"
+            >
+              <Link to="/">
+                <ArrowLeft className="mr-1.5 size-4" />
+                {t("Back to Home")}
+              </Link>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -160,30 +170,31 @@ function MemberLoginPage() {
           <div className="border-b border-slate-200 bg-[#0B4F32] px-6 py-6 text-white">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3 py-1 text-xs font-medium text-[#F0D678]">
               <ShieldCheck className="size-3.5 text-[#D4AF37]" />
-              <span>Coordinator &amp; Member Portal</span>
+              <span>{t("Coordinator & Member Portal")}</span>
             </div>
             <h1
               className="mt-2.5 text-2xl font-bold"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Sign in to Dashboard
+              {t("Sign in to Dashboard")}
             </h1>
             <p className="mt-1 text-sm text-emerald-100/90">
-              Enter your authorized credentials to view volunteer registrations
-              and manage portal settings.
+              {t(
+                "Enter your authorized credentials to view volunteer registrations and manage portal settings.",
+              )}
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4 p-6" noValidate>
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-sm font-semibold">
-                Email Address
+                {t("Email Address")}
               </Label>
               <Input
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="coordinator@jamiat.org.in"
+                placeholder={t("Email Address")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-10 text-sm"
@@ -192,13 +203,13 @@ function MemberLoginPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="password" className="text-sm font-semibold">
-                Password
+                {t("Password")}
               </Label>
               <Input
                 id="password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder={t("Enter your password")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-10 text-sm"
@@ -210,7 +221,7 @@ function MemberLoginPage() {
                 role="alert"
                 className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-destructive"
               >
-                {error}
+                {t(error)}
               </p>
             )}
 
@@ -222,12 +233,12 @@ function MemberLoginPage() {
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />
-                  Signing in...
+                  {t("Signing in...")}
                 </>
               ) : (
                 <>
                   <LockKeyhole className="mr-2 size-4" />
-                  Sign In to Member Dashboard
+                  {t("Sign In to Member Dashboard")}
                 </>
               )}
             </Button>
@@ -239,8 +250,9 @@ function MemberLoginPage() {
       <footer className="mt-auto bg-[#073822] text-emerald-100/90 border-t border-emerald-900">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
           <p>
-            © {new Date().getFullYear()} {settings.orgSubtitle} —{" "}
-            {settings.portalTitle}. All rights reserved.
+            © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
+            {t(settings.portalTitle)}
+            {t(" All rights reserved.")}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>{settings.address}</span>
