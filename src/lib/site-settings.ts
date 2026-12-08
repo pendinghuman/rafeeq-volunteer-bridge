@@ -16,7 +16,7 @@ const STORAGE_KEY = "rafeeq_site_settings_v1";
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   logoUrl: "/favicon.png",
   orgSubtitle: "Jamiat Ulama-i-Hind",
-  portalTitle: "RAFEEQ",
+  portalTitle: "RAFIQ",
   portalTagline: "Volunteer Bridge",
   address: "1, Bahadur Shah Zafar Marg, New Delhi - 110002",
   contactPhone: "011 23766599",

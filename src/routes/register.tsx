@@ -34,7 +34,7 @@ export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
       {
-        title: "Volunteer Registration — Rafeeq | Jamiat Ulama-i-Hind",
+        title: "Volunteer Registration — Rafiq | Jamiat Ulama-i-Hind",
       },
     ],
   }),
@@ -303,7 +303,7 @@ function RafeeqRegisterPage() {
               className="mt-1 text-2xl sm:text-3xl font-bold"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Rafeeq Volunteer Registration Form
+              Rafiq Volunteer Registration Form
             </h1>
             <p className="mt-1 text-sm sm:text-base text-emerald-100/90">
               Please fill in all 15 details accurately so our local unit can
@@ -325,7 +325,7 @@ function RafeeqRegisterPage() {
                 </h2>
                 <p className="mx-auto max-w-xl text-sm sm:text-base text-slate-600">
                   Thank you, <strong>{form.fullName}</strong>. Your details have
-                  been registered with the {settings.orgSubtitle} Rafeeq
+                  been registered with the {settings.orgSubtitle} Rafiq
                   Volunteer Network for{" "}
                   <strong>
                     {form.city}, {form.state}
@@ -811,7 +811,7 @@ function RafeeqRegisterPage() {
                         Submitting Registration...
                       </>
                     ) : (
-                      "Submit Rafeeq Volunteer Registration"
+                      "Submit Rafiq Volunteer Registration"
                     )}
                   </Button>
                 </div>

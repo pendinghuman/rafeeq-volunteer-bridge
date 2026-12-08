@@ -25,12 +25,12 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind",
+        title: "Rafiq — National Volunteer Network | Jamiat Ulama-i-Hind",
       },
       {
         name: "description",
         content:
-          "Join Rafeeq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
+          "Join Rafiq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
       },
     ],
   }),
@@ -138,13 +138,13 @@ function RafeeqLandingPage() {
               href="#why-rafeeq"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              Why Rafeeq
+              Why Rafiq
             </a>
             <a
               href="#about"
               className="hover:text-[#0B4F32] transition-colors whitespace-nowrap"
             >
-              About Rafeeq
+              About Rafiq
             </a>
             <a
               href="#initiatives"
@@ -188,12 +188,12 @@ function RafeeqLandingPage() {
               className="text-3xl sm:text-5xl font-bold leading-[1.15] tracking-tight"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Be a <span className="text-[#E6C65C]">Rafeeq</span> in Service of
+              Be a <span className="text-[#E6C65C]">Rafiq</span> in Service of
               Your Community &amp; Nation
             </h1>
 
             <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-emerald-100/95">
-              Rafeeq connects dedicated citizens, professionals, students, and
+              Rafiq connects dedicated citizens, professionals, students, and
               social workers with local {settings.orgSubtitle} units across
               every state, city, and neighbourhood mosque for rapid humanitarian
               relief, education, and civic welfare.
@@ -216,7 +216,7 @@ function RafeeqLandingPage() {
                 variant="outline"
                 className="border-emerald-300/50 bg-transparent text-white hover:bg-white/10 hover:text-white text-sm sm:text-base h-11 px-6 w-full sm:w-auto justify-center rounded-lg"
               >
-                <a href="#why-rafeeq">Why Rafeeq?</a>
+                <a href="#why-rafeeq">Why Rafiq?</a>
               </Button>
             </div>
           </div>
@@ -277,7 +277,7 @@ function RafeeqLandingPage() {
         </div>
       </section>
 
-      {/* Why Rafeeq & Meaning of Rafeeq */}
+      {/* Why Rafiq & Meaning of Rafiq */}
       <section
         id="why-rafeeq"
         className="border-b border-slate-200 bg-white py-12 sm:py-16"
@@ -292,10 +292,10 @@ function RafeeqLandingPage() {
                 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight"
                 style={{ fontFamily: "var(--font-display)" }}
               >
-                Why Rafeeq? The Meaning of a True Friend
+                Why Rafiq? The Meaning of a True Friend
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                The word <strong className="text-slate-900">Rafeeq</strong>{" "}
+                The word <strong className="text-slate-900">Rafiq</strong>{" "}
                 literally means <strong className="text-[#0B4F32]">Friend</strong>{" "}
                 or <strong className="text-[#0B4F32]">Companion</strong>—someone
                 who stands beside people in need rather than watching from afar.
@@ -382,7 +382,7 @@ function RafeeqLandingPage() {
               Strengthening Community Resilience Through Organized Volunteering
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              <strong>Rafeeq</strong> (meaning <em>Friend</em>) is{" "}
+              <strong>Rafiq</strong> (meaning <em>Friend</em>) is{" "}
               {settings.orgSubtitle}’s structured volunteer registry designed
               to bring together compassionate individuals from every walk of
               life.
@@ -462,7 +462,7 @@ function RafeeqLandingPage() {
               className="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Where Rafeeq Volunteers Serve
+              Where Rafiq Volunteers Serve
             </h2>
           </div>
 
@@ -547,7 +547,7 @@ function RafeeqLandingPage() {
           <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 border-t border-emerald-900/10 pt-6">
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                Ready to join the Rafeeq network?
+                Ready to join the Rafiq network?
               </h3>
               <p className="mt-0.5 text-sm text-slate-600">
                 It takes less than 2 minutes to complete your volunteer profile.
@@ -592,12 +592,12 @@ function RafeeqLandingPage() {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a href="#why-rafeeq" className="hover:text-white">
-                  Why Rafeeq? (Meaning)
+                  Why Rafiq? (Meaning)
                 </a>
               </li>
               <li>
                 <a href="#about" className="hover:text-white">
-                  About Rafeeq
+                  About Rafiq
                 </a>
               </li>
               <li>

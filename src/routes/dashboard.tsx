@@ -25,7 +25,10 @@ import {
   X,
 } from "lucide-react";
 
-import { getRafeeqRegistrations } from "@/lib/rafeeq.functions";
+import {
+  getRafeeqRegistrations,
+  type RafeeqRegistration,
+} from "@/lib/rafeeq.functions";
 import {
   DEFAULT_SITE_SETTINGS,
   loadSiteSettings,
@@ -33,7 +36,7 @@ import {
   saveSiteSettings,
   type SiteSettings,
 } from "@/lib/site-settings";
-import { supabaseClient } from "@/lib/supabase.client";
+import { supabase as supabaseClient } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,7 +46,7 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       {
-        title: "Member Dashboard — Rafeeq | Jamiat Ulama-i-Hind",
+        title: "Member Dashboard — Rafiq | Jamiat Ulama-i-Hind",
       },
     ],
   }),
@@ -61,25 +64,7 @@ const UNION_TERRITORIES = new Set<string>([
   "Puducherry",
 ]);
 
-interface RafeeqRegistrationRow {
-  id: string;
-  full_name: string;
-  email: string | null;
-  dob: string | null;
-  phone: string;
-  whatsapp_phone: string | null;
-  state: string;
-  city: string;
-  pincode: string | null;
-  area_name: string | null;
-  street_name: string | null;
-  nearest_mosque: string | null;
-  is_existing_juh_member: boolean;
-  profession: string | null;
-  qualification: string | null;
-  willing_to_contribute: boolean;
-  created_at: string;
-}
+type RafeeqRegistrationRow = RafeeqRegistration;
 
 function RafeeqDashboardPage() {
   const navigate = useNavigate();
@@ -135,7 +120,7 @@ function RafeeqDashboardPage() {
     setError(null);
     try {
       const data = await getRafeeqRegistrations();
-      setRows((data ?? []) as RafeeqRegistrationRow[]);
+      setRows(data);
     } catch (err) {
       setError(
         err instanceof Error
@@ -336,7 +321,8 @@ function RafeeqDashboardPage() {
       "Existing JUH Member",
       "Profession",
       "Qualification",
-      "Willing to Contribute",
+      "Willing to Contribute Time",
+      "Willing to Contribute Financially",
       "Registered At",
     ];
 
@@ -364,7 +350,8 @@ function RafeeqDashboardPage() {
           r.is_existing_juh_member ? "Yes" : "No",
           r.profession ?? "",
           r.qualification ?? "",
-          r.willing_to_contribute ? "Yes" : "No",
+          r.willing_to_contribute_time ? "Yes" : "No",
+          r.willing_to_contribute_financially ? "Yes" : "No",
           r.created_at,
         ]
           .map(escapeCsv)
@@ -378,7 +365,7 @@ function RafeeqDashboardPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `rafeeq-volunteers-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `rafiq-volunteers-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -519,7 +506,7 @@ function RafeeqDashboardPage() {
               className="mt-1 text-2xl sm:text-3xl font-bold"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              Rafeeq Volunteer Directory &amp; Settings
+              Rafiq Volunteer Directory &amp; Settings
             </h1>
           </div>
           {memberEmail && (
@@ -779,7 +766,7 @@ function RafeeqDashboardPage() {
             ) : (
               <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+                  <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
                     <thead className="border-b border-slate-200 bg-[#0B4F32]/5 text-xs font-bold uppercase tracking-wider text-[#0B4F32]">
                       <tr>
                         <th className="px-4 py-3">Volunteer</th>
@@ -788,13 +775,17 @@ function RafeeqDashboardPage() {
                         <th className="px-4 py-3">Nearest Mosque</th>
                         <th className="px-4 py-3">Profession &amp; Education</th>
                         <th className="px-4 py-3">Membership Status</th>
+                        <th className="px-4 py-3">Willing to Contribute Time</th>
+                        <th className="px-4 py-3">
+                          Willing to Contribute Financially
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 text-sm">
                       {loading ? (
                         <tr>
                           <td
-                            colSpan={6}
+                            colSpan={8}
                             className="px-4 py-10 text-center text-sm text-slate-500"
                           >
                             Loading volunteer registrations...
@@ -803,7 +794,7 @@ function RafeeqDashboardPage() {
                       ) : filteredRows.length === 0 ? (
                         <tr>
                           <td
-                            colSpan={6}
+                            colSpan={8}
                             className="px-4 py-10 text-center text-sm text-slate-500"
                           >
                             No volunteer registrations match your current
@@ -887,30 +878,32 @@ function RafeeqDashboardPage() {
                               </td>
 
                               <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                <div className="flex flex-col items-start gap-1">
-                                  <Badge
-                                    variant={
-                                      row.is_existing_juh_member
-                                        ? "default"
-                                        : "secondary"
-                                    }
-                                    className={`text-xs px-2.5 py-0.5 font-semibold ${
-                                      row.is_existing_juh_member
-                                        ? "bg-[#0B4F32] text-white"
-                                        : "bg-slate-100 text-slate-800"
-                                    }`}
-                                  >
-                                    {row.is_existing_juh_member
-                                      ? "Existing JUH Member"
-                                      : "Non-Existing Member"}
-                                  </Badge>
-                                  <span className="text-xs text-slate-600">
-                                    Contribute:{" "}
-                                    <strong className="text-slate-800">
-                                      {row.willing_to_contribute ? "Yes" : "No"}
-                                    </strong>
-                                  </span>
-                                </div>
+                                <Badge
+                                  variant={
+                                    row.is_existing_juh_member
+                                      ? "default"
+                                      : "secondary"
+                                  }
+                                  className={`text-xs px-2.5 py-0.5 font-semibold ${
+                                    row.is_existing_juh_member
+                                      ? "bg-[#0B4F32] text-white"
+                                      : "bg-slate-100 text-slate-800"
+                                  }`}
+                                >
+                                  {row.is_existing_juh_member
+                                    ? "Existing JUH Member"
+                                    : "Non-Existing Member"}
+                                </Badge>
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                {row.willing_to_contribute_time ? "Yes" : "No"}
+                              </td>
+
+                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                {row.willing_to_contribute_financially
+                                  ? "Yes"
+                                  : "No"}
                               </td>
                             </tr>
                           );

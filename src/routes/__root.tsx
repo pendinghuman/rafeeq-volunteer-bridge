@@ -81,15 +81,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Rafeeq Registration — Jamiat Ulama-i-Hind" },
+      { title: "Rafiq Registration — Jamiat Ulama-i-Hind" },
       {
         name: "description",
-        content: "Register as a Rafeeq volunteer with Jamiat Ulama-i-Hind.",
+        content: "Register as a Rafiq volunteer with Jamiat Ulama-i-Hind.",
       },
-      { property: "og:title", content: "Rafeeq Registration — Jamiat Ulama-i-Hind" },
+      { property: "og:title", content: "Rafiq Registration — Jamiat Ulama-i-Hind" },
       {
         property: "og:description",
-        content: "Register as a Rafeeq volunteer with Jamiat Ulama-i-Hind.",
+        content: "Register as a Rafiq volunteer with Jamiat Ulama-i-Hind.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

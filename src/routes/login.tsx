@@ -21,7 +21,7 @@ import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
-    meta: [{ title: "Member Login – Rafeeq (Jamiat Ulama-i-Hind)" }],
+    meta: [{ title: "Member Login – Rafiq (Jamiat Ulama-i-Hind)" }],
   }),
   component: MemberLoginPage,
 });

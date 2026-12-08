@@ -1,6 +1,6 @@
-# Rafeeq Volunteer Bridge
+# Rafiq Volunteer Bridge
 
-Create a simple form for registration of Jamiat Ulama-i-Hind volunteers, also called Rafeeq.
+Create a simple form for registration of Jamiat Ulama-i-Hind volunteers, also called Rafiq.
 
 This project was built with [Lovable](https://lovable.dev).
 
