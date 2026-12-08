@@ -27,7 +27,9 @@ export interface RafeeqRegistration {
 export const registerRafeeq = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => rafeeqSchema.parse(input))
   .handler(async ({ data }) => {
+    const id = crypto.randomUUID();
     const { error } = await (supabase.from("rafeeq_registrations") as any).insert({
+      id,
       full_name: data.fullName,
       email: data.email || null,
       dob: data.dob || null,
@@ -52,7 +54,7 @@ export const registerRafeeq = createServerFn({ method: "POST" })
       throw new Error(error.message || "We could not save your registration right now. Please try again.");
     }
 
-    return { ok: true };
+    return { ok: true as const, id };
   });
 
 export const getRafeeqRegistrations = createServerFn({ method: "GET" })
