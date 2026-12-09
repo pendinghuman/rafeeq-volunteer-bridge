@@ -176,3 +176,68 @@ html[lang="ur"] body {
 html[lang="ur"] :is(h1, h2, h3, h4, p, label, button, th, td) {
   line-height: 1.8;
 }
+
+@media (max-width: 639px) {
+  html {
+    font-size: 17px;
+  }
+
+  .text-xs,
+  .text-sm {
+    font-size: 1rem;
+    line-height: 1.625;
+  }
+
+  :is(input, select, textarea, button)[class] {
+    font-size: 1rem;
+    line-height: 1.625;
+  }
+
+  html[lang="ur"] :is(input, select, textarea, button) {
+    line-height: 1.8;
+  }
+}
+
+.utility-marquee {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.utility-marquee::-webkit-scrollbar {
+  display: none;
+}
+
+.utility-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: utility-marquee-slide 28s linear infinite;
+}
+
+.utility-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.625rem;
+  padding-inline: 1rem;
+  white-space: nowrap;
+}
+
+.utility-marquee__track:hover,
+.utility-marquee:active .utility-marquee__track,
+.utility-marquee:focus-within .utility-marquee__track {
+  animation-play-state: paused;
+}
+
+@keyframes utility-marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .utility-marquee__track {
+    animation: none;
+  }
+}

@@ -17,6 +17,7 @@ import {
 } from "@/lib/site-settings";
 import { useLanguage } from "@/lib/language";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { InstitutionalUtilityMarquee } from "@/components/institutional-utility-marquee";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -117,7 +118,12 @@ function MemberLoginPage() {
     <div className="min-h-screen flex flex-col bg-[#F8F9F7] text-slate-900 text-sm sm:text-base overflow-x-clip">
       {/* Top Institutional Bar */}
       <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <InstitutionalUtilityMarquee
+          address={settings.address}
+          website={settings.officialWebsite}
+          websiteLabel={settings.officialWebsiteLabel}
+        />
+        <div className="mx-auto hidden w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
@@ -141,9 +147,9 @@ function MemberLoginPage() {
 
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
           <Link to="/" className="flex items-center gap-3 min-w-0">
-            <div className="flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
+            <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
               <img
                 src={settings.logoUrl || "/favicon.png"}
                 alt={t(settings.orgSubtitle)}
@@ -151,29 +157,29 @@ function MemberLoginPage() {
               />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
+              <p className="text-base sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
                 {t(settings.orgSubtitle)}
               </p>
               <p
-                className="text-base sm:text-xl font-bold leading-tight text-slate-900 truncate"
+                className="text-lg sm:text-xl font-bold leading-tight text-slate-900 truncate"
                 style={{ fontFamily: "var(--font-display)" }}
               >
                 <span className="whitespace-nowrap">
                   {t(settings.portalTitle)}
                 </span>{" "}
-                <span className="hidden sm:inline font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
+                <span className="font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
                   | {t(settings.portalTagline)}
                 </span>
               </p>
             </div>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-3">
             <LanguageSwitcher />
             <Button
               asChild
               variant="outline"
-              className="h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold rounded-lg"
+              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold rounded-lg"
             >
               <Link to="/">
                 <ArrowLeft className="mr-1.5 size-4" />
