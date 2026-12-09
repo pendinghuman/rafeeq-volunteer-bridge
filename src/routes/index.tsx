@@ -34,7 +34,19 @@ export const Route = createFileRoute("/")({
         content:
           "Join Rafiq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
       },
+      {
+        property: "og:title",
+        content: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Join Rafeeq, the nationwide community service and volunteer initiative of Jamiat Ulama-i-Hind.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/" }],
   }),
   component: RafeeqLandingPage,
 });
@@ -521,6 +533,12 @@ function RafeeqLandingPage() {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0B4F32]">
             {t("Simple 3-Step Onboarding")}
           </p>
+          <h2
+            className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            How to Join the Rafeeq Volunteer Network
+          </h2>
           <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
             <div className="flex gap-3.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#0B4F32] text-sm font-bold text-white">

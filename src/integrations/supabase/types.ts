@@ -31,11 +31,11 @@ export type Database = {
           profession: string | null
           qualification: string | null
           service_area: string | null
-          service_area: string
           state: string
           street_name: string | null
           whatsapp_phone: string | null
-          willing_to_contribute: boolean
+          willing_to_contribute_financially: boolean
+          willing_to_contribute_time: boolean
         }
         ComputedFields: never
         Insert: {
@@ -54,11 +54,11 @@ export type Database = {
           profession?: string | null
           qualification?: string | null
           service_area?: string | null
-          service_area: string
           state: string
           street_name?: string | null
           whatsapp_phone?: string | null
-          willing_to_contribute?: boolean
+          willing_to_contribute_financially?: boolean
+          willing_to_contribute_time?: boolean
         }
         Update: {
           area_name?: string | null
@@ -76,11 +76,30 @@ export type Database = {
           profession?: string | null
           qualification?: string | null
           service_area?: string | null
-          service_area?: string
           state?: string
           street_name?: string | null
           whatsapp_phone?: string | null
-          willing_to_contribute?: boolean
+          willing_to_contribute_financially?: boolean
+          willing_to_contribute_time?: boolean
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -89,10 +108,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -219,6 +244,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

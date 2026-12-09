@@ -8,6 +8,20 @@
       "when": 1796032671029,
       "tag": "0000_create_rafeeq_registrations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796387287141,
+      "tag": "0001_restrict_rafeeq_registrations_rls_with_admin_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796714567144,
+      "tag": "0002_drop_tautology_insert_policy",
+      "breakpoints": true
     }
   ]
 }

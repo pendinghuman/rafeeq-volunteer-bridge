@@ -98,6 +98,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content: "Register as a Rafiq volunteer with Jamiat Ulama-i-Hind.",
+      { title: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind" },
+      {
+        name: "description",
+        content:
+          "Rafeeq is the nationwide community service and volunteer network of Jamiat Ulama-i-Hind.",
+      },
+      { property: "og:site_name", content: "Rafeeq — Jamiat Ulama-i-Hind" },
+      {
+        property: "og:title",
+        content: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Rafeeq is the nationwide community service and volunteer network of Jamiat Ulama-i-Hind.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

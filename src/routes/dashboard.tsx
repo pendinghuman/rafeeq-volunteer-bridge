@@ -50,7 +50,24 @@ export const Route = createFileRoute("/dashboard")({
       {
         title: "Member Dashboard — Rafiq | Jamiat Ulama-i-Hind",
       },
+      {
+        name: "description",
+        content:
+          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+      },
+      {
+        property: "og:title",
+        content: "Member Dashboard — Rafeeq | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/dashboard" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/dashboard" }],
   }),
   component: RafeeqDashboardPage,
 });
@@ -124,6 +141,14 @@ function RafeeqDashboardPage() {
     try {
       const data = await getRafeeqRegistrations();
       setRows(data);
+      setRows(
+        (data ?? []).map((row) => ({
+          ...row,
+          willing_to_contribute: Boolean(
+            row.willing_to_contribute_time || row.willing_to_contribute_financially,
+          ),
+        })),
+      );
     } catch (err) {
       setError(
         err instanceof Error

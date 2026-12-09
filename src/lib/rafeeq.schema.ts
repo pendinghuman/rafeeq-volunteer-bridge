@@ -59,19 +59,12 @@ export const rafeeqSchema = z.object({
     .refine((val) => !Number.isNaN(Date.parse(val)), {
       message: "Please enter a valid date of birth.",
     }),
-  callingPhone: z
-    .string()
-    .trim()
-    .regex(phoneRegex, "Please enter a valid calling phone number (at least 10 digits)."),
+  callingPhone: z.string().trim().regex(phoneRegex, "Please enter a valid calling phone number (at least 10 digits)."),
   whatsappPhone: z
     .string()
     .trim()
     .regex(phoneRegex, "Please enter a valid WhatsApp phone number (at least 10 digits)."),
-  state: z
-    .string()
-    .trim()
-    .min(2, "Please enter your state.")
-    .max(100, "State must be 100 characters or fewer."),
+  state: z.string().trim().min(2, "Please enter your state.").max(100, "State must be 100 characters or fewer."),
   city: z
     .string()
     .trim()

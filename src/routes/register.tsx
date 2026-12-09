@@ -38,7 +38,24 @@ export const Route = createFileRoute("/register")({
       {
         title: "Volunteer Registration — Rafiq | Jamiat Ulama-i-Hind",
       },
+      {
+        name: "description",
+        content:
+          "Complete the Rafeeq volunteer registration form to connect with your local Jamiat Ulama-i-Hind unit for community service and relief.",
+      },
+      {
+        property: "og:title",
+        content: "Volunteer Registration — Rafeeq | Jamiat Ulama-i-Hind",
+      },
+      {
+        property: "og:description",
+        content:
+          "Complete the Rafeeq volunteer registration form to connect with your local Jamiat Ulama-i-Hind unit for community service and relief.",
+      },
+      { property: "og:url", content: "https://rafiq.org.in/register" },
+      { property: "og:type", content: "website" },
     ],
+    links: [{ rel: "canonical", href: "https://rafiq.org.in/register" }],
   }),
   component: RafeeqRegisterPage,
 });

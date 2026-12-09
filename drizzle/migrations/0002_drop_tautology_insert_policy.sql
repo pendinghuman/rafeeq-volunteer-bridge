@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Allow public insert" ON public.rafeeq_registrations;
