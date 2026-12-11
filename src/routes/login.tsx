@@ -21,10 +21,10 @@ import { InstitutionalUtilityMarquee } from "@/components/institutional-utility-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PortalBrand } from "@/components/portal-brand";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
-    meta: [{ title: "Member Login – Rafiq (Jamiat Ulama-i-Hind)" }],
     meta: [
       { title: "Member Login — Rafeeq | Jamiat Ulama-i-Hind" },
       {
@@ -84,9 +84,7 @@ function MemberLoginPage() {
     setError(null);
 
     if (!email.trim() || !password) {
-      setError(
-        t("Please enter both your email address and password."),
-      );
+      setError(t("Please enter both your email address and password."));
       return;
     }
 
@@ -115,9 +113,9 @@ function MemberLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9F7] text-slate-900 text-sm sm:text-base overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-slate-900 text-sm sm:text-base overflow-x-clip">
       {/* Top Institutional Bar */}
-      <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
+      <div className="bg-[#0E5215] text-[#F1F8EF] text-xs sm:text-sm border-b border-[#197A22]/60">
         <InstitutionalUtilityMarquee
           address={settings.address}
           website={settings.officialWebsite}
@@ -126,7 +124,7 @@ function MemberLoginPage() {
         <div className="mx-auto hidden w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <MapPin className="size-3.5 shrink-0 text-[#F57C1F]" />
               <span className="line-clamp-1">{settings.address}</span>
             </span>
             <a
@@ -135,11 +133,11 @@ function MemberLoginPage() {
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
-              <Globe className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <Globe className="size-3.5 shrink-0 text-[#F57C1F]" />
               {settings.officialWebsiteLabel}
             </a>
           </div>
-          <span className="font-semibold text-[#E6C65C] shrink-0">
+          <span className="font-semibold text-[#FFB067] shrink-0">
             {t("Authorized Member Access")}
           </span>
         </div>
@@ -148,38 +146,14 @@ function MemberLoginPage() {
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
-              <img
-                src={settings.logoUrl || "/favicon.png"}
-                alt={t(settings.orgSubtitle)}
-                className="h-full w-full object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="text-base sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
-                {t(settings.orgSubtitle)}
-              </p>
-              <p
-                className="text-lg sm:text-xl font-bold leading-tight text-slate-900 truncate"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                <span className="whitespace-nowrap">
-                  {t(settings.portalTitle)}
-                </span>{" "}
-                <span className="font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
-                  | {t(settings.portalTagline)}
-                </span>
-              </p>
-            </div>
-          </Link>
+          <PortalBrand settings={settings} />
 
           <div className="flex shrink-0 items-center gap-3">
             <LanguageSwitcher />
             <Button
               asChild
               variant="outline"
-              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold rounded-lg"
+              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold hover:bg-[#E3F3E5] hover:text-[#115E19] hover:border-[#197A22]/40 rounded-lg"
             >
               <Link to="/">
                 <ArrowLeft className="mr-1.5 size-4" />
@@ -192,10 +166,10 @@ function MemberLoginPage() {
 
       {/* Login Card */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 bg-[#0B4F32] px-6 py-6 text-white">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3 py-1 text-xs font-medium text-[#F0D678]">
-              <ShieldCheck className="size-3.5 text-[#D4AF37]" />
+        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-sm">
+          <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-6 py-6 text-white">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FFB067]/45 bg-[#0E5215]/75 px-3 py-1 text-xs font-medium text-[#FFD09B]">
+              <ShieldCheck className="size-3.5 text-[#F57C1F]" />
               <span>{t("Coordinator & Member Portal")}</span>
             </div>
             <h1
@@ -204,7 +178,7 @@ function MemberLoginPage() {
             >
               {t("Sign in to Dashboard")}
             </h1>
-            <p className="mt-1 text-sm text-emerald-100/90">
+            <p className="mt-1 text-sm text-[#F1F8EF]">
               {t(
                 "Enter your authorized credentials to view volunteer registrations and manage portal settings.",
               )}
@@ -254,7 +228,7 @@ function MemberLoginPage() {
             <Button
               type="submit"
               disabled={submitting}
-              className="h-10 w-full bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm rounded-lg"
+              className="h-10 w-full bg-[#197A22] hover:bg-[#115E19] text-white font-semibold text-sm rounded-lg"
             >
               {submitting ? (
                 <>
@@ -273,7 +247,7 @@ function MemberLoginPage() {
       </main>
 
       {/* Institutional Footer */}
-      <footer className="mt-auto bg-[#073822] text-emerald-100/90 border-t border-emerald-900">
+      <footer className="mt-auto bg-[#0E5215] text-[#F1F8EF] border-t border-[#197A22]">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
@@ -285,7 +259,7 @@ function MemberLoginPage() {
             {settings.contactPhone && (
               <a
                 href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactPhone}
               </a>
@@ -293,7 +267,7 @@ function MemberLoginPage() {
             {settings.contactEmail && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactEmail}
               </a>

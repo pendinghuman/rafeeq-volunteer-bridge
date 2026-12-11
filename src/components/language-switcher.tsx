@@ -11,24 +11,25 @@ export function LanguageSwitcher() {
     >
       <button
         type="button"
-        aria-pressed={lang === "en"}
+        lang="en"
         onClick={() => setLanguage("en")}
-        className={`min-h-11 rounded-md px-3 py-2 transition-colors sm:min-h-0 sm:px-2.5 sm:py-1.5 ${
-          lang === "en" ? "bg-[#0B4F32] text-white" : "text-slate-700 hover:bg-slate-100"
+        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+          lang === "en"
+            ? "bg-[#197A22] text-white"
+            : "text-slate-700 hover:text-slate-900"
         }`}
       >
         English
       </button>
-      <span aria-hidden="true" className="px-0.5 text-slate-400">
-        |
-      </span>
+      <span className="text-slate-300">|</span>
       <button
         type="button"
         lang="ur"
-        aria-pressed={lang === "ur"}
         onClick={() => setLanguage("ur")}
-        className={`min-h-11 rounded-md px-3 py-2 transition-colors sm:min-h-0 sm:px-2.5 sm:py-1.5 ${
-          lang === "ur" ? "bg-[#0B4F32] text-white" : "text-slate-700 hover:bg-slate-100"
+        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+          lang === "ur"
+            ? "bg-[#197A22] text-white"
+            : "text-slate-700 hover:text-slate-900"
         }`}
       >
         اردو

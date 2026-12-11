@@ -27,11 +27,10 @@ export interface RafeeqRegistration {
 export const registerRafeeq = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => rafeeqSchema.parse(input))
   .handler(async ({ data }) => {
+    const id = crypto.randomUUID();
     const { error } = await (
       supabase.from("rafeeq_registrations") as any
     ).insert({
-    const id = crypto.randomUUID();
-    const { error } = await (supabase.from("rafeeq_registrations") as any).insert({
       id,
       full_name: data.fullName,
       email: data.email || null,
@@ -51,7 +50,6 @@ export const registerRafeeq = createServerFn({ method: "POST" })
       willing_to_contribute_time: data.willingToContributeTime === "Yes",
       willing_to_contribute_financially:
         data.willingToContributeFinancially === "Yes",
-      willing_to_contribute_financially: data.willingToContributeFinancially === "Yes",
     });
 
     if (error) {
@@ -62,17 +60,15 @@ export const registerRafeeq = createServerFn({ method: "POST" })
       );
     }
 
-    return { ok: true };
-      throw new Error(error.message || "We could not save your registration right now. Please try again.");
-    }
-
     return { ok: true as const, id };
   });
 
 export const getRafeeqRegistrations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await (context.supabase.from("rafeeq_registrations") as any)
+    const { data, error } = await (
+      context.supabase.from("rafeeq_registrations") as any
+    )
       .select(
         "id, full_name, email, dob, phone, whatsapp_phone, state, city, pincode, area_name, street_name, nearest_mosque, is_existing_juh_member, profession, qualification, willing_to_contribute_time, willing_to_contribute_financially, created_at",
       )

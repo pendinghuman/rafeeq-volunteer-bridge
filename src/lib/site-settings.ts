@@ -12,6 +12,7 @@ export interface SiteSettings {
 }
 
 const STORAGE_KEY = "rafeeq_site_settings_v1";
+const DEFAULT_LOGO_URL = "/rafiq-logo.png";
 
 function normalizePortalTitle(title: string): string {
   return title.replace(/\b(?:Rafeeq|Refeeq)\b/gi, (name) => {
@@ -21,8 +22,20 @@ function normalizePortalTitle(title: string): string {
   });
 }
 
+function normalizeLogoUrl(logoUrl?: string): string {
+  const trimmed = logoUrl?.trim();
+  if (
+    !trimmed ||
+    trimmed === "/favicon.png" ||
+    trimmed.startsWith("data:image/")
+  ) {
+    return DEFAULT_LOGO_URL;
+  }
+  return trimmed;
+}
+
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  logoUrl: "/favicon.png",
+  logoUrl: DEFAULT_LOGO_URL,
   orgSubtitle: "Jamiat Ulama-i-Hind",
   portalTitle: "RAFIQ",
   portalTagline: "Volunteer Bridge",
@@ -48,10 +61,7 @@ export function loadSiteSettings(): SiteSettings {
         typeof parsed.portalTitle === "string"
           ? normalizePortalTitle(parsed.portalTitle)
           : DEFAULT_SITE_SETTINGS.portalTitle,
-      logoUrl:
-        parsed.logoUrl && parsed.logoUrl.trim().length > 0
-          ? parsed.logoUrl
-          : DEFAULT_SITE_SETTINGS.logoUrl,
+      logoUrl: normalizeLogoUrl(parsed.logoUrl),
     };
   } catch {
     return DEFAULT_SITE_SETTINGS;
@@ -63,10 +73,7 @@ export function saveSiteSettings(next: SiteSettings): void {
   const normalized: SiteSettings = {
     ...next,
     portalTitle: normalizePortalTitle(next.portalTitle),
-    logoUrl:
-      next.logoUrl && next.logoUrl.trim().length > 0
-        ? next.logoUrl
-        : DEFAULT_SITE_SETTINGS.logoUrl,
+    logoUrl: normalizeLogoUrl(next.logoUrl),
   };
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   window.dispatchEvent(new Event("rafeeq-settings-updated"));

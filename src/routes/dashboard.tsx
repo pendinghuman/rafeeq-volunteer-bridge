@@ -44,6 +44,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PortalBrand } from "@/components/portal-brand";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -113,9 +114,6 @@ function RafeeqDashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [regionTypeFilter, setRegionTypeFilter] = useState<
-    "ALL" | "STATE" | "UT"
-  >("ALL");
   const [stateFilter, setStateFilter] = useState("ALL");
   const [professionFilter, setProfessionFilter] = useState("ALL");
   const [memberFilter, setMemberFilter] = useState<
@@ -141,12 +139,12 @@ function RafeeqDashboardPage() {
     setError(null);
     try {
       const data = await getRafeeqRegistrations();
-      setRows(data);
       setRows(
         (data ?? []).map((row) => ({
           ...row,
           willing_to_contribute: Boolean(
-            row.willing_to_contribute_time || row.willing_to_contribute_financially,
+            row.willing_to_contribute_time ||
+              row.willing_to_contribute_financially,
           ),
         })),
       );
@@ -235,13 +233,10 @@ function RafeeqDashboardPage() {
     const set = new Set<string>();
     for (const r of rows) {
       if (!r.state) continue;
-      const isUt = UNION_TERRITORIES.has(r.state);
-      if (regionTypeFilter === "STATE" && isUt) continue;
-      if (regionTypeFilter === "UT" && !isUt) continue;
       set.add(r.state);
     }
     return Array.from(set).sort();
-  }, [rows, regionTypeFilter]);
+  }, [rows]);
 
   const availableProfessions = useMemo(() => {
     const set = new Set<string>();
@@ -253,14 +248,12 @@ function RafeeqDashboardPage() {
 
   const hasActiveFilters =
     searchQuery.trim() !== "" ||
-    regionTypeFilter !== "ALL" ||
     stateFilter !== "ALL" ||
     professionFilter !== "ALL" ||
     memberFilter !== "ALL";
 
   function handleResetFilters() {
     setSearchQuery("");
-    setRegionTypeFilter("ALL");
     setStateFilter("ALL");
     setProfessionFilter("ALL");
     setMemberFilter("ALL");
@@ -269,9 +262,6 @@ function RafeeqDashboardPage() {
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return rows.filter((r) => {
-      const isUt = UNION_TERRITORIES.has(r.state);
-      if (regionTypeFilter === "STATE" && isUt) return false;
-      if (regionTypeFilter === "UT" && !isUt) return false;
       if (stateFilter !== "ALL" && r.state !== stateFilter) return false;
       if (professionFilter !== "ALL" && (r.profession ?? "") !== professionFilter)
         return false;
@@ -292,19 +282,7 @@ function RafeeqDashboardPage() {
         (r.profession ?? "").toLowerCase().includes(q)
       );
     });
-  }, [
-    rows,
-    searchQuery,
-    regionTypeFilter,
-    stateFilter,
-    professionFilter,
-    memberFilter,
-  ]);
-
-  function handleRegionTypeChange(nextType: "ALL" | "STATE" | "UT") {
-    setRegionTypeFilter(nextType);
-    setStateFilter("ALL");
-  }
+  }, [rows, searchQuery, stateFilter, professionFilter, memberFilter]);
 
   function handleLocalLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     setLogoUploadError(null);
@@ -421,7 +399,7 @@ function RafeeqDashboardPage() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F4F6F3] text-slate-700 text-sm font-medium">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] text-slate-700 text-sm font-medium">
         {t("Verifying member credentials...")}
       </div>
     );
@@ -437,9 +415,9 @@ function RafeeqDashboardPage() {
   const nonMemberCount = rows.filter((r) => !r.is_existing_juh_member).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F6F3] text-slate-900 text-sm sm:text-base overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-slate-900 text-sm sm:text-base overflow-x-clip">
       {/* Top Institutional Bar */}
-      <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
+      <div className="bg-[#0E5215] text-[#F1F8EF] text-xs sm:text-sm border-b border-[#197A22]/60">
         <InstitutionalUtilityMarquee
           address={settings.address}
           website={settings.officialWebsite}
@@ -448,7 +426,7 @@ function RafeeqDashboardPage() {
         <div className="mx-auto hidden w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <MapPin className="size-3.5 shrink-0 text-[#F57C1F]" />
               <span className="line-clamp-1">{settings.address}</span>
             </span>
             <a
@@ -457,11 +435,11 @@ function RafeeqDashboardPage() {
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
-              <Globe className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <Globe className="size-3.5 shrink-0 text-[#F57C1F]" />
               {settings.officialWebsiteLabel}
             </a>
           </div>
-          <span className="text-[#E6C65C] font-semibold">
+          <span className="text-[#FFB067] font-semibold">
             {t("Member Administration Portal")}
           </span>
         </div>
@@ -469,52 +447,24 @@ function RafeeqDashboardPage() {
 
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            {settings.logoUrl ? (
-              <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
-                <img
-                  src={settings.logoUrl || "/favicon.png"}
-                  alt={t(settings.orgSubtitle)}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            ) : (
-              <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-base shadow-xs">
-                JUH
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="text-base sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
-                {t(settings.orgSubtitle)}
-              </p>
-              <p
-                className="text-lg sm:text-xl font-bold leading-tight text-slate-900 truncate"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                <span className="whitespace-nowrap">
-                  {t(settings.portalTitle)}
-                </span>{" "}
-                <span className="font-normal text-slate-500 text-sm sm:text-lg whitespace-nowrap">
-                  | {t("Member Dashboard")}
-                </span>
-              </p>
-            </div>
-          </Link>
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:flex sm:justify-between sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+          <PortalBrand settings={settings} />
 
-          <div className="flex flex-wrap items-center justify-end gap-3 shrink-0">
+          <div className="flex shrink-0 justify-self-end sm:order-2">
             <LanguageSwitcher />
+          </div>
+          <nav className="col-span-2 grid grid-cols-3 gap-2 sm:order-3 sm:flex sm:items-center sm:justify-end sm:gap-2">
             <Button
               variant="outline"
               asChild
-              className="h-12 sm:h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center bg-white rounded-lg"
+              className="h-9 w-full justify-center rounded-lg border-slate-300 bg-white px-2 text-xs hover:bg-[#E3F3E5] hover:text-[#115E19] hover:border-[#197A22]/40 sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
             >
               <Link to="/">{t("Home")}</Link>
             </Button>
             <Button
               variant="outline"
               asChild
-              className="h-12 sm:h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center bg-white rounded-lg"
+              className="h-9 w-full justify-center rounded-lg border-slate-300 bg-white px-2 text-xs hover:bg-[#E3F3E5] hover:text-[#115E19] hover:border-[#197A22]/40 sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
             >
               <Link to="/register">
                 {t("Form")}
@@ -525,20 +475,20 @@ function RafeeqDashboardPage() {
               type="button"
               variant="destructive"
               onClick={() => void handleSignOut()}
-              className="h-12 sm:h-10 px-3 sm:px-4 text-sm w-full sm:w-auto justify-center font-medium rounded-lg"
+              className="h-9 w-full justify-center rounded-lg px-2 text-xs font-medium sm:h-10 sm:w-auto sm:px-4 sm:text-sm"
             >
               <LogOut className="mr-1.5 size-3.5" />
               {t("Logout")}
             </Button>
-          </div>
+          </nav>
         </div>
       </header>
 
       {/* Hero Welcome Banner */}
-      <section className="bg-gradient-to-r from-[#0B4F32] via-[#094229] to-[#06301D] text-white border-b border-emerald-950">
+      <section className="bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] text-white border-b border-[#197A22]">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2.5 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
               {t("National Volunteer Coordination")}
             </p>
             <h1
@@ -549,10 +499,11 @@ function RafeeqDashboardPage() {
             </h1>
           </div>
           {memberEmail && (
-            <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#D4AF37]/40 bg-[#073822]/80 px-3.5 py-1.5 text-xs sm:text-sm text-emerald-100">
-              <ShieldCheck className="size-4 shrink-0 text-[#D4AF37]" />
+            <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#FFB067]/45 bg-[#0E5215]/75 px-3.5 py-1.5 text-xs sm:text-sm text-[#F1F8EF]">
+              <ShieldCheck className="size-4 shrink-0 text-[#F57C1F]" />
               <span className="truncate max-w-[240px] sm:max-w-none">
-                {t("Signed in as ")}<strong>{memberEmail}</strong>
+                {t("Signed in as ")}
+                <strong>{memberEmail}</strong>
               </span>
             </div>
           )}
@@ -569,8 +520,8 @@ function RafeeqDashboardPage() {
               variant={activeTab === "volunteers" ? "default" : "outline"}
               className={`h-10 px-4 text-sm font-semibold justify-center sm:justify-start rounded-lg ${
                 activeTab === "volunteers"
-                  ? "bg-[#0B4F32] hover:bg-[#083D26] text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-[#197A22] hover:bg-[#115E19] text-white shadow-xs"
+                  : "bg-white text-slate-700 hover:bg-[#E3F3E5] hover:text-[#115E19]"
               }`}
               onClick={() => setActiveTab("volunteers")}
             >
@@ -582,8 +533,8 @@ function RafeeqDashboardPage() {
               variant={activeTab === "settings" ? "default" : "outline"}
               className={`h-10 px-4 text-sm font-semibold justify-center sm:justify-start rounded-lg ${
                 activeTab === "settings"
-                  ? "bg-[#0B4F32] hover:bg-[#083D26] text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-[#197A22] hover:bg-[#115E19] text-white shadow-xs"
+                  : "bg-white text-slate-700 hover:bg-[#E3F3E5] hover:text-[#115E19]"
               }`}
               onClick={() => setActiveTab("settings")}
             >
@@ -599,7 +550,7 @@ function RafeeqDashboardPage() {
                 variant="outline"
                 onClick={() => void fetchRegistrations()}
                 disabled={loading}
-                className="h-10 px-3.5 text-sm bg-white justify-center rounded-lg"
+                className="h-10 px-3.5 text-sm border-slate-300 bg-white hover:bg-[#E3F3E5] hover:text-[#115E19] justify-center rounded-lg"
               >
                 <RefreshCw
                   className={`mr-1.5 size-4 ${loading ? "animate-spin" : ""}`}
@@ -610,7 +561,7 @@ function RafeeqDashboardPage() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={filteredRows.length === 0}
-                className="h-10 px-4 text-sm bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold justify-center rounded-lg shadow-xs"
+                className="h-10 px-4 text-sm bg-[#F57C1F] hover:bg-[#E06B12] text-white font-bold justify-center rounded-lg shadow-xs"
               >
                 <Download className="mr-1.5 size-4" />
                 {t("Export CSV")} ({filteredRows.length})
@@ -622,27 +573,27 @@ function RafeeqDashboardPage() {
         {activeTab === "volunteers" ? (
           <div className="space-y-5">
             {/* Stat Cards */}
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-              <div className="col-span-2 sm:col-span-1 rounded-xl border border-slate-200/90 border-t-4 border-t-[#0B4F32] bg-white p-4 sm:p-5 shadow-xs">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#197A22] bg-white p-3.5 shadow-xs sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {t("Total Volunteers")}
                   </p>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-[#0B4F32]">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-[#D8F0DB] text-[#14651C]">
                     <Users className="size-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#0B4F32]">
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#197A22]">
                   {rows.length}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-emerald-600 bg-white p-4 sm:p-5 shadow-xs">
+              <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#238E2C] bg-white p-3.5 shadow-xs sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {t("States")}
                   </p>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-[#D8F0DB] text-[#14651C]">
                     <MapPin className="size-4" />
                   </span>
                 </div>
@@ -651,12 +602,12 @@ function RafeeqDashboardPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-[#D4AF37] bg-white p-4 sm:p-5 shadow-xs">
+              <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#F57C1F] bg-white p-3.5 shadow-xs sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {t("Union Territories")}
                   </p>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-[#FFF3E8] text-[#F57C1F]">
                     <Globe className="size-4" />
                   </span>
                 </div>
@@ -665,21 +616,21 @@ function RafeeqDashboardPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-[#0B4F32] bg-white p-4 sm:p-5 shadow-xs">
+              <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#197A22] bg-white p-3.5 shadow-xs sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {t("JUH Members")}
                   </p>
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-[#0B4F32]">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-[#D8F0DB] text-[#14651C]">
                     <UserCheck className="size-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#0B4F32]">
+                <p className="mt-2 text-2xl sm:text-3xl font-bold text-[#197A22]">
                   {juhMemberCount}
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-slate-400 bg-white p-4 sm:p-5 shadow-xs">
+              <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-slate-400 bg-white p-3.5 shadow-xs sm:p-5">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     {t("Non-Members")}
@@ -695,9 +646,9 @@ function RafeeqDashboardPage() {
             </div>
 
             {/* Search + Filter Controls */}
-            <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
+            <div className="rounded-xl border border-[#197A22]/20 bg-white p-3 shadow-xs sm:p-4">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                   <Input
                     placeholder={t(
@@ -705,42 +656,20 @@ function RafeeqDashboardPage() {
                     )}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="h-10 pl-9 text-sm rounded-lg"
+                    className={`h-10 rounded-lg pl-9 text-sm ${hasActiveFilters ? "pr-28" : ""}`}
                   />
+                  {hasActiveFilters && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={handleResetFilters}
+                      className="absolute right-1 top-1 h-8 px-2 text-[10px] text-slate-600"
+                    >
+                      <X className="mr-1 size-3.5" />
+                      {t("Clear Filters")}
+                    </Button>
+                  )}
                 </div>
-
-                {hasActiveFilters && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleResetFilters}
-                    className="h-10 px-3.5 text-sm shrink-0 justify-center rounded-lg"
-                  >
-                    <X className="mr-1.5 size-4" />
-                    {t("Clear Filters")}
-                  </Button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-                <select
-                  aria-label={t("Filter by States or Union Territories")}
-                  value={regionTypeFilter}
-                  onChange={(e) =>
-                    handleRegionTypeChange(
-                      e.target.value as "ALL" | "STATE" | "UT",
-                    )
-                  }
-                  className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm font-medium text-slate-800"
-                >
-                  <option value="ALL">{t("All Regions (States & UTs)")}</option>
-                  <option value="STATE">
-                    {t("States Only")} ({stateCount})
-                  </option>
-                  <option value="UT">
-                    {t("Union Territories Only")} ({utCount})
-                  </option>
-                </select>
 
                 <select
                   aria-label={t("Select specific State or Union Territory")}
@@ -749,11 +678,7 @@ function RafeeqDashboardPage() {
                   className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-slate-800"
                 >
                   <option value="ALL">
-                    {regionTypeFilter === "STATE"
-                      ? `${t("All States")} (${availableRegions.length})`
-                      : regionTypeFilter === "UT"
-                        ? `${t("All Union Territories")} (${availableRegions.length})`
-                        : `${t("All States & UTs")} (${availableRegions.length})`}
+                    {t("All States & UTs")} ({availableRegions.length})
                   </option>
                   {availableRegions.map((region) => (
                     <option key={region} value={region}>
@@ -807,172 +732,344 @@ function RafeeqDashboardPage() {
                 {t(error)}
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-[#0B4F32]/5 text-xs font-bold uppercase tracking-wider text-[#0B4F32]">
-                      <tr>
-                        <th className="px-4 py-3">{t("Volunteer")}</th>
-                        <th className="px-4 py-3">{t("Contact & WhatsApp")}</th>
-                        <th className="px-4 py-3">{t("Location & Region")}</th>
-                        <th className="px-4 py-3">{t("Nearest Mosque")}</th>
-                        <th className="px-4 py-3">{t("Profession & Education")}</th>
-                        <th className="px-4 py-3">{t("Membership Status")}</th>
-                        <th className="px-4 py-3">
-                          {t("Willing to Contribute Time")}
-                        </th>
-                        <th className="px-4 py-3">
-                          {t("Willing to Contribute Financially")}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200 text-sm">
-                      {loading ? (
-                        <tr>
-                          <td
-                            colSpan={8}
-                            className="px-4 py-10 text-center text-sm text-slate-500"
-                          >
-                            {t("Loading volunteer registrations...")}
-                          </td>
-                        </tr>
-                      ) : filteredRows.length === 0 ? (
-                        <tr>
-                          <td
-                            colSpan={8}
-                            className="px-4 py-10 text-center text-sm text-slate-500"
-                          >
-                            {t(
-                              "No volunteer registrations match your current filters.",
-                            )}
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredRows.map((row) => {
-                          const isUt = UNION_TERRITORIES.has(row.state);
-                          return (
-                            <tr
-                              key={row.id}
-                              className="transition-colors hover:bg-emerald-50/40"
-                            >
-                              <td className="px-4 py-3.5 align-top">
-                                <p className="font-bold text-slate-900">
-                                  {row.full_name}
-                                </p>
-                                {row.email && (
-                                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 break-all">
-                                    <Mail className="size-3.5 shrink-0 text-slate-400" />
-                                    {row.email}
-                                  </p>
-                                )}
-                                {row.dob && (
-                                  <p className="mt-0.5 text-xs text-slate-500">
-                                    {t("DOB: ")}{row.dob}
-                                  </p>
-                                )}
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top whitespace-nowrap space-y-1">
-                                <p className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                                  <Phone className="size-3.5 shrink-0 text-slate-500" />
-                                  {row.phone}
-                                </p>
-                                {row.whatsapp_phone && (
-                                  <p className="text-xs sm:text-sm font-medium text-emerald-700">
-                                    {t("WA: ")}{row.whatsapp_phone}
-                                  </p>
-                                )}
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="font-semibold text-slate-900">
-                                    {row.city}, {t(row.state)}
-                                    {row.pincode ? ` - ${row.pincode}` : ""}
-                                  </span>
-                                  <Badge
-                                    variant="outline"
-                                    className="text-xs px-2 py-0.5 font-semibold border-slate-300"
-                                  >
-                                    {t(isUt ? "UT" : "State")}
-                                  </Badge>
-                                </div>
-                                {(row.area_name || row.street_name) && (
-                                  <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                                    {[row.street_name, row.area_name]
-                                      .filter(Boolean)
-                                      .join(", ")}
-                                  </p>
-                                )}
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top text-slate-800">
-                                <span className="inline-flex items-start gap-1.5 font-medium">
-                                  <Building2 className="size-4 shrink-0 mt-0.5 text-[#0B4F32]" />
-                                  <span>{row.nearest_mosque || "—"}</span>
-                                </span>
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top space-y-1">
-                                <p className="font-semibold text-slate-900">
-                                  {row.profession ? t(row.profession) : "—"}
-                                </p>
-                                <p className="inline-flex items-start gap-1.5 text-xs sm:text-sm text-slate-600">
-                                  <GraduationCap className="size-3.5 shrink-0 mt-1 text-slate-400" />
-                                  <span>
-                                    {row.qualification
-                                      ? t(row.qualification)
-                                      : "—"}
-                                  </span>
-                                </p>
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                <Badge
-                                  variant={
-                                    row.is_existing_juh_member
-                                      ? "default"
-                                      : "secondary"
-                                  }
-                                  className={`text-xs px-2.5 py-0.5 font-semibold ${
-                                    row.is_existing_juh_member
-                                      ? "bg-[#0B4F32] text-white"
-                                      : "bg-slate-100 text-slate-800"
-                                  }`}
-                                >
-                                  {row.is_existing_juh_member
-                                    ? t("Existing JUH Member")
-                                    : t("Non-Existing Member")}
-                                </Badge>
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                {t(
-                                  row.willing_to_contribute_time ? "Yes" : "No",
-                                )}
-                              </td>
-
-                              <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                {row.willing_to_contribute_financially
-                                  ? t("Yes")
-                                  : t("No")}
-                              </td>
-                            </tr>
-                          );
-                        })
+              <>
+                <div className="space-y-3 md:hidden">
+                  {loading ? (
+                    <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+                      {t("Loading volunteer registrations...")}
+                    </div>
+                  ) : filteredRows.length === 0 ? (
+                    <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
+                      {t(
+                        "No volunteer registrations match your current filters.",
                       )}
-                    </tbody>
-                  </table>
+                    </div>
+                  ) : (
+                    filteredRows.map((row) => {
+                      const isUt = UNION_TERRITORIES.has(row.state);
+                      return (
+                        <article
+                          key={row.id}
+                          className="space-y-4 rounded-xl border border-[#197A22]/20 bg-white p-4 shadow-xs"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h2 className="break-words font-bold text-slate-900">
+                                {row.full_name}
+                              </h2>
+                              <p className="mt-1 text-xs text-slate-500">
+                                {t("Registered: ")}
+                                {new Date(row.created_at).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <Badge
+                              variant={
+                                row.is_existing_juh_member
+                                  ? "default"
+                                  : "secondary"
+                              }
+                              className={`max-w-full whitespace-normal text-xs font-semibold ${
+                                row.is_existing_juh_member
+                                  ? "bg-[#197A22] text-white"
+                                  : "bg-slate-100 text-slate-800"
+                              }`}
+                            >
+                              {row.is_existing_juh_member
+                                ? t("Existing JUH Member")
+                                : t("Non-Existing Member")}
+                            </Badge>
+                          </div>
+
+                          <div className="space-y-1.5 border-t border-slate-100 pt-3 text-sm">
+                            <a
+                              href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}
+                              className="flex items-center gap-2 font-semibold text-slate-800 hover:text-[#197A22]"
+                            >
+                              <Phone className="size-4 shrink-0 text-slate-500" />
+                              <span className="break-all">{row.phone}</span>
+                            </a>
+                            {row.whatsapp_phone && (
+                              <a
+                                href={`https://wa.me/${row.whatsapp_phone.replace(/\D/g, "")}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex items-center gap-2 text-sm font-medium text-[#14651C] hover:underline"
+                              >
+                                <span className="w-4 shrink-0 text-center text-xs font-bold">
+                                  WA
+                                </span>
+                                <span className="break-all">
+                                  {row.whatsapp_phone}
+                                </span>
+                              </a>
+                            )}
+                            {row.email && (
+                              <p className="flex items-start gap-2 break-all text-xs text-slate-600">
+                                <Mail className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+                                {row.email}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 text-sm">
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                {t("Locality")}
+                              </p>
+                              <p className="mt-0.5 break-words text-slate-800">
+                                {[row.street_name, row.area_name]
+                                  .filter(Boolean)
+                                  .join(", ") || "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                {t("Nearest Mosque")}
+                              </p>
+                              <p className="mt-0.5 flex items-start gap-1.5 break-words text-slate-800">
+                                <Building2 className="mt-0.5 size-4 shrink-0 text-[#197A22]" />
+                                {row.nearest_mosque || "—"}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                {t("City / State / UT / Pincode")}
+                              </p>
+                              <p className="mt-0.5 break-words font-medium text-slate-800">
+                                {row.city}, {t(row.state)}
+                                {row.pincode ? ` - ${row.pincode}` : ""}
+                                <Badge
+                                  variant="outline"
+                                  className="ml-2 border-slate-300 px-2 py-0.5 text-xs font-semibold"
+                                >
+                                  {t(isUt ? "UT" : "State")}
+                                </Badge>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 text-sm sm:grid-cols-2">
+                            <div>
+                              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                                {t("Profession & Education")}
+                              </p>
+                              <p className="mt-0.5 font-semibold text-slate-900">
+                                {row.profession ? t(row.profession) : "—"}
+                              </p>
+                              <p className="mt-0.5 flex items-start gap-1.5 text-slate-600">
+                                <GraduationCap className="mt-0.5 size-4 shrink-0 text-slate-400" />
+                                {row.qualification
+                                  ? t(row.qualification)
+                                  : "—"}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col gap-2 border-t border-slate-100 pt-3">
+                            <Badge
+                              variant="outline"
+                              className="w-fit whitespace-normal border-[#197A22]/25 bg-[#D8F0DB]/60 text-xs text-[#14651C]"
+                            >
+                              {t("Willing to Contribute Time")}:{" "}
+                              {t(row.willing_to_contribute_time ? "Yes" : "No")}
+                            </Badge>
+                            <Badge
+                              variant="outline"
+                              className="w-fit whitespace-normal border-[#F57C1F]/30 bg-[#FFF3E8] text-xs text-[#E06B12]"
+                            >
+                              {t("Willing to Contribute Financially")}:{" "}
+                              {t(
+                                row.willing_to_contribute_financially
+                                  ? "Yes"
+                                  : "No",
+                              )}
+                            </Badge>
+                          </div>
+                        </article>
+                      );
+                    })
+                  )}
                 </div>
-              </div>
+
+                <div className="hidden overflow-hidden rounded-xl border border-[#197A22]/20 bg-white shadow-xs md:block">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[1400px] border-collapse text-left text-sm">
+                      <thead className="border-b border-[#197A22]/20 bg-[#D8F0DB]/55 text-xs font-bold uppercase tracking-wider text-[#14651C]">
+                        <tr>
+                          <th className="px-4 py-3">{t("Volunteer")}</th>
+                          <th className="px-4 py-3">
+                            {t("Contact & WhatsApp")}
+                          </th>
+                          <th className="px-4 py-3">
+                            {t("Location & Region")}
+                          </th>
+                          <th className="px-4 py-3">{t("Nearest Mosque")}</th>
+                          <th className="px-4 py-3">
+                            {t("Profession & Education")}
+                          </th>
+                          <th className="px-4 py-3">
+                            {t("Membership Status")}
+                          </th>
+                          <th className="px-4 py-3">
+                            {t("Willing to Contribute Time")}
+                          </th>
+                          <th className="px-4 py-3">
+                            {t("Willing to Contribute Financially")}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-sm">
+                        {loading ? (
+                          <tr>
+                            <td
+                              colSpan={8}
+                              className="px-4 py-10 text-center text-sm text-slate-500"
+                            >
+                              {t("Loading volunteer registrations...")}
+                            </td>
+                          </tr>
+                        ) : filteredRows.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={8}
+                              className="px-4 py-10 text-center text-sm text-slate-500"
+                            >
+                              {t(
+                                "No volunteer registrations match your current filters.",
+                              )}
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredRows.map((row) => {
+                            const isUt = UNION_TERRITORIES.has(row.state);
+                            return (
+                              <tr
+                                key={row.id}
+                                className="transition-colors hover:bg-[#D8F0DB]/30"
+                              >
+                                <td className="px-4 py-3.5 align-top">
+                                  <p className="font-bold text-slate-900">
+                                    {row.full_name}
+                                  </p>
+                                  {row.email && (
+                                    <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 break-all">
+                                      <Mail className="size-3.5 shrink-0 text-slate-400" />
+                                      {row.email}
+                                    </p>
+                                  )}
+                                  {row.dob && (
+                                    <p className="mt-0.5 text-xs text-slate-500">
+                                      {t("DOB: ")}
+                                      {row.dob}
+                                    </p>
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top whitespace-nowrap space-y-1">
+                                  <p className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                                    <Phone className="size-3.5 shrink-0 text-slate-500" />
+                                    {row.phone}
+                                  </p>
+                                  {row.whatsapp_phone && (
+                                    <p className="text-xs sm:text-sm font-medium text-[#14651C]">
+                                      {t("WA: ")}
+                                      {row.whatsapp_phone}
+                                    </p>
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="font-semibold text-slate-900">
+                                      {row.city}, {t(row.state)}
+                                      {row.pincode ? ` - ${row.pincode}` : ""}
+                                    </span>
+                                    <Badge
+                                      variant="outline"
+                                      className="text-xs px-2 py-0.5 font-semibold border-slate-300"
+                                    >
+                                      {t(isUt ? "UT" : "State")}
+                                    </Badge>
+                                  </div>
+                                  {(row.area_name || row.street_name) && (
+                                    <p className="mt-1 text-xs sm:text-sm text-slate-600">
+                                      {[row.street_name, row.area_name]
+                                        .filter(Boolean)
+                                        .join(", ")}
+                                    </p>
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top text-slate-800">
+                                  <span className="inline-flex items-start gap-1.5 font-medium">
+                                    <Building2 className="size-4 shrink-0 mt-0.5 text-[#197A22]" />
+                                    <span>{row.nearest_mosque || "—"}</span>
+                                  </span>
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top space-y-1">
+                                  <p className="font-semibold text-slate-900">
+                                    {row.profession ? t(row.profession) : "—"}
+                                  </p>
+                                  <p className="inline-flex items-start gap-1.5 text-xs sm:text-sm text-slate-600">
+                                    <GraduationCap className="size-3.5 shrink-0 mt-1 text-slate-400" />
+                                    <span>
+                                      {row.qualification
+                                        ? t(row.qualification)
+                                        : "—"}
+                                    </span>
+                                  </p>
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                  <Badge
+                                    variant={
+                                      row.is_existing_juh_member
+                                        ? "default"
+                                        : "secondary"
+                                    }
+                                    className={`text-xs px-2.5 py-0.5 font-semibold ${
+                                      row.is_existing_juh_member
+                                        ? "bg-[#197A22] text-white"
+                                        : "bg-slate-100 text-slate-800"
+                                    }`}
+                                  >
+                                    {row.is_existing_juh_member
+                                      ? t("Existing JUH Member")
+                                      : t("Non-Existing Member")}
+                                  </Badge>
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                  {t(
+                                    row.willing_to_contribute_time
+                                      ? "Yes"
+                                      : "No",
+                                  )}
+                                </td>
+
+                                <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                  {row.willing_to_contribute_financially
+                                    ? t("Yes")
+                                    : t("No")}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         ) : (
           /* Settings & Credentials */
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="border-b border-slate-200 bg-[#0B4F32] px-5 py-5 sm:px-6 text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+            <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
+              <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-5 py-5 sm:px-6 text-white">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
                   {t("Portal Customization")}
                 </p>
                 <h2
@@ -981,7 +1078,7 @@ function RafeeqDashboardPage() {
                 >
                   {t("Logo, Header & Footer Settings")}
                 </h2>
-                <p className="mt-1 text-sm text-emerald-100/90">
+                <p className="mt-1 text-sm text-[#F1F8EF]">
                   {t(
                     "Upload a logo directly from your computer and customize the organization titles, contact details, and footer description.",
                   )}
@@ -992,23 +1089,24 @@ function RafeeqDashboardPage() {
                 onSubmit={handleSaveSettings}
                 className="space-y-5 p-5 sm:p-6 text-sm"
               >
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <div className="rounded-xl border border-[#197A22]/20 bg-[#D8F0DB]/35 p-4">
                   <Label className="text-sm font-bold text-slate-900">
                     {t("Institutional Logo (Upload from Computer)")}
                   </Label>
                   <div className="mt-3 flex flex-col gap-3.5 sm:flex-row sm:items-center">
                     {draftSettings.logoUrl ? (
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#197A22] p-1.5 shadow-xs">
                         <img
                           src={
-                            draftSettings.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl
+                            draftSettings.logoUrl ||
+                            DEFAULT_SITE_SETTINGS.logoUrl
                           }
                           alt={t("Logo preview")}
                           className="h-full w-full object-contain"
                         />
                       </div>
                     ) : (
-                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-xl">
+                      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-[#197A22] text-[#FFB067] font-bold text-xl">
                         JUH
                       </div>
                     )}
@@ -1026,7 +1124,7 @@ function RafeeqDashboardPage() {
                           type="button"
                           variant="outline"
                           onClick={() => fileInputRef.current?.click()}
-                          className="h-10 px-3.5 text-sm bg-white justify-center"
+                          className="h-10 px-3.5 text-sm border-slate-300 bg-white hover:bg-[#E3F3E5] hover:text-[#115E19] justify-center"
                         >
                           <ImagePlus className="mr-1.5 size-4" />
                           {t("Choose Logo File")}
@@ -1230,7 +1328,7 @@ function RafeeqDashboardPage() {
                 </div>
 
                 {settingsMessage && (
-                  <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-sm font-medium text-[#0B4F32]">
+                  <div className="flex items-center gap-2 rounded-lg bg-[#D8F0DB]/70 border border-[#197A22]/25 px-3.5 py-2.5 text-sm font-medium text-[#14651C]">
                     <CheckCircle2 className="size-4 shrink-0" />
                     {t(settingsMessage)}
                   </div>
@@ -1241,7 +1339,7 @@ function RafeeqDashboardPage() {
                     type="button"
                     variant="outline"
                     onClick={handleResetSettings}
-                    className="h-10 px-4 text-sm justify-center"
+                    className="h-10 px-4 text-sm border-slate-300 hover:bg-[#E3F3E5] hover:text-[#115E19] justify-center"
                   >
                     <RotateCcw className="mr-1.5 size-4" />
                     {t("Reset to Defaults")}
@@ -1249,7 +1347,7 @@ function RafeeqDashboardPage() {
 
                   <Button
                     type="submit"
-                    className="h-10 px-5 text-sm bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold justify-center"
+                    className="h-10 px-5 text-sm bg-[#F57C1F] hover:bg-[#E06B12] text-white font-bold justify-center"
                   >
                     <Save className="mr-1.5 size-4" />
                     {t("Save Website Settings")}
@@ -1258,16 +1356,16 @@ function RafeeqDashboardPage() {
               </form>
             </div>
 
-            <div className="lg:col-span-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="border-b border-slate-200 bg-slate-900 px-5 py-5 sm:px-6 text-white">
+            <div className="lg:col-span-5 overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
+              <div className="border-b border-[#197A22]/30 bg-[#0E5215] px-5 py-5 sm:px-6 text-white">
                 <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-                  <KeyRound className="size-4 text-[#E6C65C]" />
+                  <KeyRound className="size-4 text-[#F57C1F]" />
                   {t("Member Credentials")}
                 </h3>
-                <p className="mt-1 text-xs text-[#E6C65C] break-all">
+                <p className="mt-1 text-xs text-[#FFB067] break-all">
                   {memberEmail}
                 </p>
-                <p className="mt-1 text-xs sm:text-sm text-slate-300">
+                <p className="mt-1 text-xs sm:text-sm text-[#E2F2DE]">
                   {t(
                     "Updating your password will sign you out immediately and require you to log in again with the new credentials.",
                   )}
@@ -1320,7 +1418,7 @@ function RafeeqDashboardPage() {
                 <Button
                   type="submit"
                   disabled={updatingPassword}
-                  className="h-10 px-5 text-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold w-full justify-center"
+                  className="h-10 px-5 text-sm bg-[#197A22] hover:bg-[#115E19] text-white font-semibold w-full justify-center"
                 >
                   {updatingPassword
                     ? t("Updating...")
@@ -1333,7 +1431,7 @@ function RafeeqDashboardPage() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto bg-[#073822] text-emerald-100/90 border-t border-emerald-900">
+      <footer className="mt-auto bg-[#0E5215] text-[#F1F8EF] border-t border-[#197A22]">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
@@ -1345,7 +1443,7 @@ function RafeeqDashboardPage() {
             {settings.contactPhone && (
               <a
                 href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactPhone}
               </a>
@@ -1353,7 +1451,7 @@ function RafeeqDashboardPage() {
             {settings.contactEmail && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactEmail}
               </a>

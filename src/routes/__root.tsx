@@ -98,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content: "Register as a Rafiq volunteer with Jamiat Ulama-i-Hind.",
+      },
       { title: "Rafeeq — National Volunteer Network | Jamiat Ulama-i-Hind" },
       {
         name: "description",

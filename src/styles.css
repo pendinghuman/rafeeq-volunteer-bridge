@@ -1,33 +1,8 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -75,39 +50,44 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.982 0.006 95);
-  --foreground: oklch(0.19 0.02 162);
+  --radius: 0.75rem;
+  /* Ultra-Light PDF Slide Background (#FAF9F5) */
+  --background: oklch(0.99 0.005 90);
+  /* Original Neutral Dark Slate Text */
+  --foreground: oklch(0.208 0.025 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.02 162);
+  --card-foreground: oklch(0.208 0.025 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.02 162);
-  --primary: oklch(0.35 0.09 162);
-  --primary-foreground: oklch(0.985 0.004 95);
-  --secondary: oklch(0.955 0.012 155);
-  --secondary-foreground: oklch(0.25 0.05 162);
-  --muted: oklch(0.955 0.008 95);
-  --muted-foreground: oklch(0.47 0.02 162);
-  --accent: oklch(0.93 0.03 85);
-  --accent-foreground: oklch(0.26 0.04 162);
+  --popover-foreground: oklch(0.208 0.025 255);
+  /* Primary Button & Accent Green */
+  --primary: oklch(0.45 0.145 143);
+  --primary-foreground: oklch(1 0 0);
+  /* Very Light Mint-Cream Surface (#F3F8F1) */
+  --secondary: oklch(0.975 0.011 140);
+  --secondary-foreground: oklch(0.25 0.03 255);
+  --muted: oklch(0.975 0.006 95);
+  --muted-foreground: oklch(0.47 0.02 255);
+  --accent: oklch(0.96 0.015 140);
+  --accent-foreground: oklch(0.208 0.025 255);
   --destructive: oklch(0.55 0.21 25);
-  --destructive-foreground: oklch(0.985 0.004 95);
-  --border: oklch(0.89 0.012 140);
-  --input: oklch(0.87 0.014 140);
-  --ring: oklch(0.42 0.09 162);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --destructive-foreground: oklch(1 0 0);
+  /* Soft Light Sage-Neutral Border (#E4EBE1) */
+  --border: oklch(0.925 0.01 135);
+  --input: oklch(0.905 0.012 135);
+  --ring: oklch(0.45 0.145 143);
+  --chart-1: oklch(0.45 0.145 143);
+  --chart-2: oklch(0.71 0.175 50);
+  --chart-3: oklch(0.4 0.13 143);
+  --chart-4: oklch(0.8 0.15 65);
+  --chart-5: oklch(0.6 0.14 143);
+  --sidebar: oklch(0.99 0.005 90);
+  --sidebar-foreground: oklch(0.208 0.025 255);
+  --sidebar-primary: oklch(0.45 0.145 143);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.975 0.011 140);
+  --sidebar-accent-foreground: oklch(0.208 0.025 255);
+  --sidebar-border: oklch(0.925 0.01 135);
+  --sidebar-ring: oklch(0.45 0.145 143);
 }
 
 .dark {
@@ -170,13 +150,22 @@ html[lang="ur"] {
 }
 
 html[lang="ur"] body {
-  line-height: 2;
+  line-height: 1.85;
 }
 
-html[lang="ur"] :is(h1, h2, h3, h4, p, label, button, th, td) {
-  line-height: 1.8;
+html[lang="ur"] :is(h1, h2, h3, h4, p, label, th, td) {
+  line-height: 1.75;
 }
 
+html[lang="ur"] [lang="en"] {
+  font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
+  line-height: 1.4;
+}
+
+html[lang="ur"] [lang="ur"] {
+  font-family: "Noto Nastaliq Urdu", serif;
+  line-height: 1.5;
+}
 @media (max-width: 639px) {
   html {
     font-size: 17px;
@@ -193,8 +182,8 @@ html[lang="ur"] :is(h1, h2, h3, h4, p, label, button, th, td) {
     line-height: 1.625;
   }
 
-  html[lang="ur"] :is(input, select, textarea, button) {
-    line-height: 1.8;
+  html[lang="ur"] :is(input, select, textarea) {
+    line-height: 1.75;
   }
 }
 

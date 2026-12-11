@@ -13,7 +13,9 @@ export type Language = "en" | "ur";
 const LANGUAGE_STORAGE_KEY = "rafiq_lang";
 
 const URDU_TRANSLATIONS: Record<string, string> = {
+  // Brand & Global Metadata
   "Jamiat Ulama-i-Hind": "جمعیۃ علماء ہند",
+  "JAMIAT ULAMA-I-HIND": "جمعیۃ علماء ہند",
   Rafiq: "رفیق",
   RAFIQ: "رفیق",
   "Volunteer Bridge": "رضاکار رابطہ",
@@ -25,6 +27,8 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Volunteer Registration — Rafiq | Jamiat Ulama-i-Hind":
     "رضاکارانہ رجسٹریشن — رفیق | جمعیۃ علماء ہند",
   "Member Login – Rafiq (Jamiat Ulama-i-Hind)": "ممبر لاگ اِن — رفیق (جمعیۃ علماء ہند)",
+  "Member Login — Rafeeq | Jamiat Ulama-i-Hind": "ممبر لاگ اِن — رفیق | جمعیۃ علماء ہند",
+  "Member Login — Rafiq | Jamiat Ulama-i-Hind": "ممبر لاگ اِن — رفیق | جمعیۃ علماء ہند",
   "Member Dashboard — Rafiq | Jamiat Ulama-i-Hind": "ممبر ڈیش بورڈ — رفیق | جمعیۃ علماء ہند",
   "Register as a Rafiq volunteer with Jamiat Ulama-i-Hind.":
     "جمعیۃ علماء ہند کے رفیق رضاکار کے طور پر رجسٹر ہوں۔",
@@ -40,98 +44,107 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Something went wrong on our end. You can try refreshing or head back home.":
     "ہماری جانب سے کچھ مسئلہ پیش آیا۔ صفحہ تازہ کریں یا مرکزی صفحے پر واپس جائیں۔",
   "Try again": "دوبارہ کوشش کریں",
+
+  // Top Bar, Navigation & Shared CTAs
   "Est. 1919 • Service to Humanity": "قیام 1919 • انسانیت کی خدمت",
-  "100+ Yrs": "100 سے زائد سال",
-  "Official Grassroots Volunteer Initiative • ": "باضابطہ عوامی رضاکارانہ مہم • ",
-  "Rafiq connects dedicated citizens, professionals, students, and social workers with local ":
-    "رفیق خدمت کے جذبے سے سرشار شہریوں، ماہرین، طلبہ اور سماجی کارکنوں کو ",
-  " units across every state, city, and neighbourhood mosque for rapid humanitarian relief, education, and civic welfare.":
-    " کی مقامی اکائیوں سے ہر ریاست، شہر اور محلے کی مسجد کے ذریعے جوڑتا ہے، تاکہ انسانی امداد، تعلیم اور عوامی بہبود تیزی سے فراہم ہو۔",
-  "Be a Rafiq in Service of Your Community & Nation": "اپنی برادری اور وطن کی خدمت میں رفیق بنیں",
-  "The word Rafiq literally means Friend or Companion—someone who stands beside people in need rather than watching from afar.":
-    "رفیق کے لغوی معنی دوست یا ساتھی کے ہیں—یعنی ایسا شخص جو ضرورت مندوں سے دور تماشائی بننے کے بجائے ان کے ساتھ کھڑا ہو۔",
-  "exists to turn everyday compassion into timely, organized action across":
-    "کا مقصد روزمرہ کے جذبۂ ہمدردی کو بروقت اور منظم عمل میں بدلنا ہے، تاکہ",
-  "Rafiq (meaning Friend) is Jamiat Ulama-i-Hind’s structured volunteer registry designed to bring together compassionate individuals from every walk of life.":
-    "رفیق (جس کے معنی دوست ہیں) جمعیۃ علماء ہند کا منظم رضاکارانہ رجسٹر ہے، جس کا مقصد ہر شعبۂ زندگی سے تعلق رکھنے والے ہمدرد افراد کو یکجا کرنا ہے۔",
+  "Spirit of Service": "خدمت کا جذبہ",
+  "Four Categories": "چار اقسام",
+  "Areas of Service": "خدمات کے شعبے",
+  "Why Rafiq": "رفیق کیوں؟",
+  Principles: "اصول و ضوابط",
+  "About Rafiq": "رفیق کے بارے میں",
+  "How It Works": "طریقۂ کار",
+  Join: "شامل ہوں",
+  "Join Now": "ابھی شامل ہوں",
+  "Join as Volunteer": "رضاکار بنیں",
   "Visit Official Website (": "سرکاری ویب سائٹ دیکھیں (",
-  ") →": ") ←",
+  ") →": ") →",
   " Volunteer Initiative. All rights reserved.": " رضاکارانہ مہم۔ جملہ حقوق محفوظ ہیں۔",
   " All rights reserved.": " جملہ حقوق محفوظ ہیں۔",
   " Member Dashboard": " ممبر ڈیش بورڈ",
-  "Why Rafiq": "رفیق کیوں؟",
-  "About Rafiq": "رفیق کے بارے میں",
-  "Areas of Service": "خدمات کے شعبے",
-  "How It Works": "طریقۂ کار",
-  "Join Now": "ابھی شامل ہوں",
-  "Join as Volunteer": "رضاکار بنیں",
+
+  // Homepage — Section 1 (Hero)
+  "Official Grassroots Volunteer Initiative • ": "باضابطہ عوامی رضاکارانہ مہم • ",
   "Official Grassroots Volunteer Initiative • Jamiat Ulama-i-Hind":
     "جمعیۃ علماء ہند کی باضابطہ عوامی رضاکارانہ مہم",
-  "Rafiq connects dedicated citizens, professionals, students, and social workers with local Jamiat Ulama-i-Hind units across every state, city, and neighbourhood mosque for rapid humanitarian relief, education, and civic welfare.":
-    "رفیق خدمت کے جذبے سے سرشار شہریوں، ماہرین، طلبہ اور سماجی کارکنوں کو ہر ریاست، شہر اور محلے کی مسجد کے قریب جمعیۃ علماء ہند کی مقامی اکائیوں سے جوڑتا ہے، تاکہ انسانی امداد، تعلیم اور عوامی بہبود کا کام تیزی سے ہو۔",
+  "Be a Rafiq in Service of Your Community & Nation":
+    "اپنی برادری اور وطن کی خدمت میں رفیق بنیں",
+  "An organised system connecting dedicated individuals—according to their interest, ability, time, and resources—with the masjid, ":
+    "ایک منظم نظام جو مخلص افراد کو ان کی دلچسپی، صلاحیت، وقت اور وسائل کے مطابق مسجد، ",
+  ", and religious, communal, social, and welfare services.":
+    " اور دینی، ملی، سماجی اور فلاحی خدمات سے جوڑتا ہے۔",
+  "CENTRAL VISION": "مرکزی وژن",
+  "Central Vision": "مرکزی وژن",
+  "Every individual becomes a Rafiq, every ability a strength, and every relationship a means of service.":
+    "ہر فرد رفیق بن جائے، ہر صلاحیت قوت بن جائے، اور ہر تعلق خدمت کا ذریعہ بن جائے۔",
+  Companionship: "رفاقت",
+  Guidance: "رہنمائی",
+  Welfare: "فلاح",
+  Leadership: "قیادت",
+  Unity: "یکجہتی",
   "Register as a Volunteer": "رضاکار کے طور پر رجسٹر ہوں",
   "Why Rafiq?": "رفیق کیوں؟",
-  "Legacy & Reach": "روایت اور وسعت",
-  "Organised at the Mohalla & Mosque Level": "محلے اور مسجد کی سطح پر منظم",
-  "By mapping volunteers by pincode, area, and nearest mosque, local coordinators can mobilize trained hands within minutes during emergencies and welfare drives.":
-    "رضاکاروں کو پن کوڈ، علاقے اور قریبی مسجد کے لحاظ سے منظم کرکے مقامی رابطہ کار ہنگامی حالات اور فلاحی سرگرمیوں میں چند منٹوں کے اندر تربیت یافتہ افراد کو متحرک کر سکتے ہیں۔",
+  "Model Masjid • Local Reach": "مثالی مسجد • مقامی رسائی",
+  "Organised at the Mohalla & Masjid Level": "محلہ اور مسجد کی سطح پر منظم",
+  "Organising Rafiqs of every locality through the nearest masjid so every person can take part in service with their time, ability, and resources.":
+    "ہر بستی کے رفقاء کو قریبی مسجد کے ذریعے منظم کرنا تاکہ ہر فرد اپنے وقت، صلاحیت اور وسائل کے ساتھ خدمت میں حصہ لے سکے۔",
+  "100+ Yrs": "100 سے زائد سال",
   "National Service Heritage": "قومی خدمت کی روایت",
-  "Rafiq Volunteer Network for ": "رفیق رضاکار نیٹ ورک کے لیے ",
-  "Verifying member credentials...": "ممبر کی لاگ اِن معلومات کی تصدیق ہو رہی ہے...",
-  "Member Administration Portal": "ممبران کا انتظامی پورٹل",
   "28+ States": "28 سے زائد ریاستیں",
   "& Union Territories Covered": "اور مرکز کے زیرِ انتظام علاقے",
-  "Mosque-Linked": "مساجد سے مربوط",
+  "Masjid-Linked": "مساجد سے مربوط",
   "Hyper-local Neighbourhood Units": "محلے کی مقامی اکائیاں",
-  "Skill-Based": "مہارتوں پر مبنی",
-  "Doctors, Lawyers, Teachers & Youth": "ڈاکٹر، وکیل، اساتذہ اور نوجوان",
-  "Meaning & Purpose": "معنی اور مقصد",
-  "Why Rafiq? The Meaning of a True Friend": "رفیق کیوں؟ سچے دوست کا مفہوم",
-  Friend: "دوست",
-  Companion: "ساتھی",
-  "literally means ": "کے لغوی معنی ",
-  " or ": " یا ",
-  "—someone who stands beside people in need rather than watching from afar.":
-    " ہیں—یعنی ایسا شخص جو ضرورت مندوں سے دور تماشائی بننے کے بجائے ان کے ساتھ کھڑا ہو۔",
-  " exists to turn everyday compassion into timely, organized action across ":
-    " کا مقصد روزمرہ کے جذبۂ ہمدردی کو بروقت اور منظم عمل میں بدلنا ہے، تاکہ ",
-  "’s local network so help reaches families quickly and reliably.":
-    " کے مقامی نیٹ ورک کے ذریعے خاندانوں تک مدد تیزی اور اعتماد کے ساتھ پہنچے۔",
-  "A Friend in Crisis": "مشکل وقت کا ساتھی",
-  "Stands with communities during emergencies, relief drives, and urgent local needs with dependable support.":
-    "ہنگامی حالات، امدادی سرگرمیوں اور مقامی ضروریات کے وقت قابلِ اعتماد مدد کے ساتھ لوگوں کے شانہ بشانہ کھڑا ہوتا ہے۔",
-  "Organized Action": "منظم خدمت",
-  "Channels willing volunteers into structured tasks so efforts stay coordinated instead of scattered.":
-    "رضاکاروں کو منظم ذمہ داریاں دے کر کوششوں کو منتشر ہونے کے بجائے مربوط رکھتا ہے۔",
-  "Local Reach": "مقامی رسائی",
-  "Connects volunteers close to their own neighborhoods so help arrives fast without long delays.":
-    "رضاکاروں کو ان کے اپنے محلوں کے قریب جوڑتا ہے، تاکہ مدد بلا تاخیر پہنچے۔",
-  "Shared Responsibility": "مشترکہ ذمہ داری",
-  "Encourages practical civic care, service, and solidarity for everyone in the community.":
-    "برادری کے ہر فرد کے لیے عملی شہری ذمہ داری، خدمت اور یکجہتی کو فروغ دیتا ہے۔",
-  "About the Initiative": "اس مہم کے بارے میں",
-  "Strengthening Community Resilience Through Organized Volunteering":
-    "منظم رضاکارانہ خدمت کے ذریعے برادری کو مضبوط بنانا",
-  " (meaning ": " (جس کے معنی ",
-  ") is ": ") ایک ",
-  "’s structured volunteer registry designed to bring together compassionate individuals from every walk of life.":
-    " کا منظم رضاکارانہ رجسٹر ہے، جس کا مقصد ہر شعبۂ زندگی سے تعلق رکھنے والے ہمدرد افراد کو یکجا کرنا ہے۔",
-  "Every registration links your residential area, pincode, and nearest mosque with regional coordinators so relief work, educational mentoring, and community welfare reach the last mile without delay.":
-    "ہر رجسٹریشن آپ کے رہائشی علاقے، پن کوڈ اور قریبی مسجد کو علاقائی رابطہ کاروں سے جوڑتی ہے، تاکہ امدادی کام، تعلیمی رہنمائی اور سماجی بہبود بلا تاخیر آخری ضرورت مند تک پہنچیں۔",
-  "Local Unit Coordination": "مقامی اکائی سے رابطہ",
-  "Connect directly with your nearest mosque committee and city-level volunteers.":
-    "اپنی قریبی مسجد کمیٹی اور شہر کے رضاکاروں سے براہِ راست رابطہ کریں۔",
-  "Open to All Citizens": "تمام شہریوں کے لیے",
-  "Students, educators, healthcare workers, engineers, and business owners are all welcome.":
-    "طلبہ، معلمین، طبی کارکنان، انجینئرز اور کاروباری افراد سب کا خیرمقدم ہے۔",
-  "Direct WhatsApp Alerts": "واٹس ایپ پر براہِ راست اطلاعات",
-  "Receive timely local welfare and relief mobilization updates in your district.":
-    "اپنے ضلع میں فلاحی اور امدادی سرگرمیوں کی بروقت اطلاعات حاصل کریں۔",
-  "Verified & Protected Records": "تصدیق شدہ اور محفوظ ریکارڈ",
-  "Volunteer contact details are used strictly for welfare coordination.":
-    "رضاکاروں کے رابطے کی تفصیلات صرف فلاحی رابطہ کاری کے لیے استعمال ہوتی ہیں۔",
+  "4 Categories": "4 اقسام",
+  "Workers, Students, Experts & Supporters": "کارکنان، طلبہ، ماہرین اور معاونین",
+
+  // Homepage — Section 2 (Cooperation, Unity & Reward of Service)
+  "Cooperation, Unity & Reward of Service": "تعاون، اتحاد اور خدمت کا اجر",
+  "Standing Together in Righteousness & Community Support":
+    "نیکی اور سماجی بہبود میں شانہ بشانہ کھڑا ہونا",
+  "The nature of a Rafiq is goodwill, mutual help, and service—giving every individual the opportunity to be of benefit to others according to their capacity.":
+    "رفیق کی فطرت خیرخواہی، باہمی تعاون اور خدمت ہے—تاکہ ہر فرد کو اپنی استطاعت کے مطابق دوسروں کے کام آنے کا موقع ملے۔",
+  "Qur'anic Guidance • Surah Al-Ma'idah: 2 & At-Tawbah: 71":
+    "قرآنی رہنمائی • سورۃ المائدہ: 2 و التوبہ: 71",
+  "“Help one another in righteousness and piety.”":
+    "”نیکی اور تقویٰ کے کاموں میں ایک دوسرے کی مدد کرو۔“",
+  "Connect people with good deeds, improve one another's abilities, and build the spirit of working together for a shared purpose.":
+    "لوگوں کو نیکی کے کاموں سے جوڑیں، ایک دوسرے کی صلاحیتوں کو نکھاریں، اور مشترکہ مقصد کے لیے مل کر کام کرنے کا جذبہ پیدا کریں۔",
+  "Prophetic Guidance • Sahih Muslim: 2699 & Bukhari: 481":
+    "نبوی رہنمائی • صحیح مسلم: 2699 و بخاری: 481",
+  "“Allah helps His servant as long as the servant helps his brother.”":
+    "”اللہ تعالیٰ بندے کی مدد میں رہتا ہے جب تک بندہ اپنے بھائی کی مدد میں لگا رہتا ہے۔“",
+  "A believer is to another believer like a building, each part strengthening the other—turning individual sincerity into collective strength.":
+    "مومن دوسرے مومن کے لیے عمارت کی مانند ہے جس کا ایک حصہ دوسرے کو مضبوط کرتا ہے—جو انفرادی اخلاص کو اجتماعی قوت میں بدل دیتا ہے۔",
+
+  // Homepage — Section 3 (Model Masjid & Four Categories)
+  "Model Masjid • Four Categories of Rafiqs": "مثالی مسجد • رفقاء کی چار اقسام",
+  "Every Role Has a Place in": "ہر کردار کے لیے جگہ ہے",
+  "Shoba-e-Rafiq": "شعبۂ رفیق",
+  "Organised through your local masjid so every person can take part with their time, ability, and resources:":
+    "آپ کی مقامی مسجد کے ذریعے منظم تاکہ ہر فرد اپنے وقت، صلاحیت اور وسائل کے ساتھ حصہ لے سکے:",
+  "Choose Your Category": "اپنا شعبہ منتخب کریں",
+  "Organisational Rafiqs": "تنظیمی رفقاء",
+  "Organisational workers, office-bearers, and people associated with local units and departments.":
+    "تنظیمی کارکنان، ذمہ داران اور مقامی یونٹس و شعبہ جات سے وابستہ افراد۔",
+  "Focus: Regular ground & unit service": "مرکزِ توجہ: باقاعدہ زمینی و یونٹ خدمت",
+  "Educational Rafiqs": "تعلیمی رفقاء",
+  "Students, ulama, graduates, and people with scholarly ability contributing fresh energy and guidance.":
+    "طلبہ، علماء، گریجویٹس اور علمی صلاحیت رکھنے والے افراد جو نئی توانائی اور رہنمائی فراہم کرتے ہیں۔",
+  "Focus: Youth & academic engagement": "مرکزِ توجہ: نوجوانوں اور علمی حلقوں کی شمولیت",
+  "Professional Rafiqs": "پیشہ ور رفقاء",
+  "Doctors, engineers, lawyers, IT experts, journalists, teachers, traders, and specialists offering skilled help.":
+    "ڈاکٹرز، انجینئرز، وکلاء، آئی ٹی ماہرین، صحافی، اساتذہ، تاجر اور دیگر ماہرین جو پیشہ ورانہ تعاون پیش کرتے ہیں۔",
+  "Focus: Skill & domain expertise": "مرکزِ توجہ: مہارت اور پیشہ ورانہ تجربہ",
+  "Financial Supporter Rafiqs": "مالی معاون رفقاء",
+  "People who give financial support to religious, communal, social, and welfare services.":
+    "وہ حضرات جو دینی، ملی، سماجی اور فلاحی خدمات کے لیے مالی تعاون فراہم کرتے ہیں۔",
+  "Focus: Sustainable welfare funding": "مرکزِ توجہ: پائیدار فلاحی مالی معاونت",
+
+  // Homepage — Section 4 (Areas of Service)
   "Key Pillars of Service": "خدمت کے اہم شعبے",
   "Where Rafiq Volunteers Serve": "رفیق رضاکار کہاں خدمت کرتے ہیں",
+  "Putting knowledge, experience, profession, time, and resources to work across vital community needs:":
+    "علم، تجربہ، پیشہ، وقت اور وسائل کو معاشرے کی اہم ضروریات میں بروئے کار لانا:",
   "Disaster Relief & Rehabilitation": "آفات سے امداد اور بحالی",
   "Immediate ground response, emergency food kits, medical aid, and housing rehabilitation across affected districts.":
     "متاثرہ اضلاع میں فوری امدادی کارروائی، ہنگامی غذائی پیکٹ، طبی امداد اور رہائشی بحالی۔",
@@ -144,27 +157,60 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Social Harmony & Healthcare": "سماجی ہم آہنگی اور صحت",
   "Interfaith peace initiatives, blood donation drives, and free medical camps coordinated at the mohalla and mosque level.":
     "محلے اور مسجد کی سطح پر بین المذاہب امن کی کوششیں، خون کے عطیات اور مفت طبی کیمپ۔",
-  "Simple 3-Step Onboarding": "شمولیت کے تین آسان مراحل",
-  "Complete the Volunteer Form": "رضاکارانہ فارم مکمل کریں",
-  "Open the registration page and fill in your contact details, locality, nearest mosque, and background.":
-    "رجسٹریشن صفحہ کھولیں اور رابطے کی تفصیلات، علاقہ، قریبی مسجد اور اپنا تعارف درج کریں۔",
-  "Local Unit Mapping": "مقامی اکائی سے منسلک ہونا",
-  "Your profile is mapped to your city, pincode, and nearest mosque coordination circle.":
-    "آپ کا پروفائل آپ کے شہر، پن کوڈ اور قریبی مسجد کے رابطہ حلقے سے منسلک کیا جائے گا۔",
-  "Serve in Local Drives": "مقامی سرگرمیوں میں خدمت کریں",
-  "Participate in relief efforts, educational guidance, and community service initiatives near you.":
-    "اپنے قریب امدادی کاموں، تعلیمی رہنمائی اور سماجی خدمت کی سرگرمیوں میں حصہ لیں۔",
+
+  // Homepage — Section 5 (Purpose & Need)
+  "Purpose & Need": "مقصد اور ضرورت",
+  Why: "کیوں",
+  "? Turning Goodwill Into Collective Strength":
+    "؟ خیرخواہی کو اجتماعی قوت میں بدلنا",
+  "Many people have the spirit of service but lack organised contact. ":
+    "بہت سے لوگوں میں خدمت کا جذبہ موجود ہے لیکن منظم رابطے کی کمی ہے۔ ",
+  " turns scattered individuals into an organised collective force—strengthening every person's bond with the masjid and ":
+    " بکھرے ہوئے افراد کو ایک منظم اجتماعی قوت میں بدلتا ہے—جو ہر فرد کا تعلق مسجد اور ",
+  ".": " سے مضبوط کرتا ہے۔",
+  "Connects students, scholars, professionals, and supporters with suitable local service.":
+    "طلبہ، علماء، ماہرین اور معاونین کو موزوں مقامی خدمت سے جوڑتا ہے۔",
+  "Builds lasting ties between every individual, the masjid, and community welfare.":
+    "ہر فرد، مسجد اور سماجی فلاح و بہبود کے درمیان مضبوط تعلق قائم کرتا ہے۔",
+  "Ensures service work gains continuity, order, and mutual trust.":
+    "خدمت کے کاموں میں تسلسل، نظم و ضبط اور باہمی اعتماد کو یقینی بناتا ہے۔",
+  "Strengthen Connections": "روابط کی مضبوطی",
+  "Build a lasting bond between every individual, the masjid, and structured service.":
+    "ہر فرد، مسجد اور منظم خدمت کے درمیان پائیدار تعلق استوار کرنا۔",
+  "Recognise Abilities": "صلاحیتوں کی پہچان",
+  "Put knowledge, profession, experience, time, and financial resources to collective use.":
+    "علم، پیشہ، تجربہ، وقت اور مالی وسائل کو اجتماعی خدمت میں استعمال کرنا۔",
+  "Practical Outcome": "عملی نتیجہ",
+  "Organised individuals, strong ties, and effective services suited to local needs.":
+    "منظم افراد، مضبوط روابط اور مقامی ضروریات کے مطابق مؤثر خدمات۔",
+
+  // Homepage — Section 6 (Voluntary Principles & Final CTA)
+  "Voluntary Principles & Trust": "رضاکارانہ اصول اور اعتماد",
+  "Voluntary, Respectful & Transparent by Design":
+    "رضاکارانہ، باوقار اور شفاف نظام",
+  "Voluntary service—not employment, and never an undue financial or administrative burden.":
+    "یہ خالص رضاکارانہ خدمت ہے—ملازمت نہیں، اور نہ ہی کوئی غیر ضروری مالی یا انتظامی بوجھ۔",
+  "Respect for every associate's dignity, time, interests, and personal capacity.":
+    "ہر رفیق کے وقار، وقت، دلچسپی اور ذاتی استطاعت کا مکمل احترام۔",
+  "Clear association with your local masjid, unit, and relevant service departments.":
+    "آپ کی مقامی مسجد، یونٹ اور متعلقہ خدمتی شعبہ جات کے ساتھ واضح وابستگی۔",
+  "Transparent accounting and regular receipts for every financial contribution.":
+    "ہر مالی تعاون کا شفاف حساب کتاب اور باقاعدہ رسیدوں کا نظام۔",
   "Ready to join the Rafiq network?": "کیا آپ رفیق نیٹ ورک میں شامل ہونے کے لیے تیار ہیں؟",
-  "It takes less than 2 minutes to complete your volunteer profile.":
-    "رضاکارانہ پروفائل مکمل کرنے میں دو منٹ سے بھی کم وقت لگتا ہے۔",
+  "Connect every individual, make use of every ability—complete your profile in under 2 minutes.":
+    "ہر فرد کو جوڑیں، ہر صلاحیت سے فائدہ اٹھائیں—2 منٹ سے بھی کم وقت میں اپنا پروفائل مکمل کریں۔",
   "Open Volunteer Registration Form": "رضاکارانہ رجسٹریشن فارم کھولیں",
+
+  // Footer
   "Quick Links": "فوری روابط",
   "Why Rafiq? (Meaning)": "رفیق کیوں؟ (مفہوم)",
   "Volunteer Registration Form": "رضاکارانہ رجسٹریشن فارم",
-  "Member Portal →": "ممبر پورٹل ←",
+  "Member Portal →": "ممبر پورٹل →",
   "Central Office & Official Portal": "مرکزی دفتر اور سرکاری پورٹل",
   "Phone: ": "فون: ",
   "Email: ": "ای میل: ",
+
+  // Registration Page (/register)
   "Volunteer Enrollment • Jamiat Ulama-i-Hind": "رضاکارانہ اندراج • جمعیۃ علماء ہند",
   "Volunteer Enrollment": "رضاکارانہ اندراج",
   "Back to Home": "مرکزی صفحے پر واپس جائیں",
@@ -215,6 +261,8 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Yes (Minimum ₹50/month)": "جی ہاں (کم از کم ₹50 ماہانہ)",
   "Submitting Registration...": "رجسٹریشن جمع ہو رہی ہے...",
   "Submit Rafiq Volunteer Registration": "رفیق رضاکارانہ رجسٹریشن جمع کریں",
+
+  // Validation & System Messages
   "Please enter your full name.": "براہِ کرم اپنا پورا نام درج کریں۔",
   "Full name must be 120 characters or fewer.": "پورا نام 120 حروف یا اس سے کم ہونا چاہیے۔",
   "Please enter your email address.": "براہِ کرم اپنا ای میل ایڈریس درج کریں۔",
@@ -257,6 +305,11 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Failed to load volunteer registrations.": "رضاکاروں کی رجسٹریشن لوڈ نہیں ہو سکیں۔",
   "We could not save your registration right now. Please try again.":
     "آپ کی رجسٹریشن فی الحال محفوظ نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔",
+  "Unable to load volunteer registrations from Supabase.": "رضاکاروں کی رجسٹریشن لوڈ نہیں ہو سکیں۔",
+  "Unable to submit your registration. Please try again.":
+    "آپ کی رجسٹریشن جمع نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔",
+
+  // Login Page (/login)
   "Authorized Member Access": "مجاز اراکین کے لیے رسائی",
   "Coordinator & Member Portal": "رابطہ کار اور اراکین کا پورٹل",
   "Sign in to Dashboard": "ڈیش بورڈ میں سائن اِن کریں",
@@ -267,6 +320,11 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Enter your password": "اپنا پاس ورڈ درج کریں",
   "Signing in...": "سائن اِن ہو رہا ہے...",
   "Sign In to Member Dashboard": "ممبر ڈیش بورڈ میں سائن اِن کریں",
+  "Rafiq Volunteer Network for ": "رفیق رضاکار نیٹ ورک کے لیے ",
+  "Verifying member credentials...": "ممبر کی لاگ اِن معلومات کی تصدیق ہو رہی ہے...",
+  "Member Administration Portal": "ممبران کا انتظامی پورٹل",
+
+  // Dashboard Page (/dashboard)
   "Member Dashboard": "ممبر ڈیش بورڈ",
   Home: "ہوم",
   Form: "فارم",
@@ -356,9 +414,8 @@ const URDU_TRANSLATIONS: Record<string, string> = {
   "Failed to update password.": "پاس ورڈ تبدیل نہیں ہو سکا۔",
   "Updating...": "تبدیل ہو رہا ہے...",
   "Update Password & Re-Login": "پاس ورڈ تبدیل کریں اور دوبارہ لاگ اِن کریں",
-  "Unable to load volunteer registrations from Supabase.": "رضاکاروں کی رجسٹریشن لوڈ نہیں ہو سکیں۔",
-  "Unable to submit your registration. Please try again.":
-    "آپ کی رجسٹریشن جمع نہیں ہو سکی۔ براہِ کرم دوبارہ کوشش کریں۔",
+
+  // Dropdown Options (Professions, Qualifications, States & UTs)
   Coordinators: "رابطہ کار",
   Students: "طلبہ",
   Student: "طالب علم / طالبہ",
@@ -475,7 +532,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const syncDocumentLanguage = () => {
-      document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+      // Keep LTR direction so Urdu maintains the exact same UI layout as English
+      document.documentElement.dir = "ltr";
       document.documentElement.lang = lang;
       const title = translateText(document.title, lang);
       if (title !== document.title) document.title = title;

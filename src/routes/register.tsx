@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PortalBrand } from "@/components/portal-brand";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -242,9 +243,9 @@ function RafeeqRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9F7] text-slate-900 text-sm sm:text-base overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-slate-900 text-sm sm:text-base overflow-x-clip">
       {/* Top Institutional Bar */}
-      <div className="bg-[#073822] text-emerald-100 text-xs sm:text-sm border-b border-emerald-900/60">
+      <div className="bg-[#0E5215] text-[#F1F8EF] text-xs sm:text-sm border-b border-[#197A22]/60">
         <InstitutionalUtilityMarquee
           address={settings.address}
           website={settings.officialWebsite}
@@ -253,7 +254,7 @@ function RafeeqRegisterPage() {
         <div className="mx-auto hidden w-full max-w-7xl flex-col gap-1 px-4 py-2 sm:flex sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <MapPin className="size-3.5 shrink-0 text-[#F57C1F]" />
               <span className="line-clamp-1">{settings.address}</span>
             </span>
             <a
@@ -262,11 +263,11 @@ function RafeeqRegisterPage() {
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
             >
-              <Globe className="size-3.5 shrink-0 text-[#D4AF37]" />
+              <Globe className="size-3.5 shrink-0 text-[#F57C1F]" />
               {settings.officialWebsiteLabel}
             </a>
           </div>
-          <span className="text-emerald-200/90">
+          <span className="text-[#E2F2DE]">
             {t("Volunteer Enrollment • Jamiat Ulama-i-Hind")}
           </span>
         </div>
@@ -275,44 +276,14 @@ function RafeeqRegisterPage() {
       {/* Main Sticky Institutional Header */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <Link to="/" className="flex items-center gap-3 min-w-0">
-            {settings.logoUrl ? (
-              <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] p-1.5 shadow-xs">
-                <img
-                  src={settings.logoUrl || "/favicon.png"}
-                  alt={t(settings.orgSubtitle)}
-                  className="h-full w-full object-contain"
-                />
-              </div>
-            ) : (
-              <div className="flex size-11 sm:size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B4F32] text-[#E6C65C] font-bold text-base shadow-xs">
-                JUH
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="text-base sm:text-xs font-bold uppercase tracking-[0.16em] text-[#0B4F32] whitespace-nowrap truncate">
-                {t(settings.orgSubtitle)}
-              </p>
-              <p
-                className="text-lg sm:text-xl font-bold leading-tight text-slate-900 truncate"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                <span className="whitespace-nowrap">
-                  {t(settings.portalTitle)}
-                </span>{" "}
-                <span className="font-normal text-slate-500 text-base sm:text-lg whitespace-nowrap">
-                  | {t(settings.portalTagline)}
-                </span>
-              </p>
-            </div>
-          </Link>
+          <PortalBrand settings={settings} />
 
           <div className="flex shrink-0 items-center gap-3">
             <LanguageSwitcher />
             <Button
               asChild
               variant="outline"
-              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold rounded-lg"
+              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold hover:bg-[#E3F3E5] hover:text-[#115E19] hover:border-[#197A22]/40 rounded-lg"
             >
               <Link to="/">
                 <ArrowLeft className="mr-1.5 size-4" />
@@ -325,9 +296,9 @@ function RafeeqRegisterPage() {
 
       {/* Registration Form Section */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 bg-[#0B4F32] px-5 py-6 sm:px-8 sm:py-7 text-white">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6C65C]">
+        <div className="overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-sm">
+          <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-5 py-6 sm:px-8 sm:py-7 text-white">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
               {t("Volunteer Enrollment")}
             </p>
             <h1
@@ -336,7 +307,7 @@ function RafeeqRegisterPage() {
             >
               {t("Rafiq Volunteer Registration Form")}
             </h1>
-            <p className="mt-1 text-sm sm:text-base text-emerald-100/90">
+            <p className="mt-1 text-sm sm:text-base text-[#F1F8EF]">
               {t(
                 "Please fill in all 15 details accurately so our local unit can connect with you.",
               )}
@@ -346,7 +317,7 @@ function RafeeqRegisterPage() {
           <div className="p-5 sm:p-8">
             {submittedId ? (
               <div className="space-y-4 py-8 text-center">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-100 text-[#0B4F32]">
+                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#D8F0DB] text-[#14651C]">
                   <CheckCircle2 className="size-8" />
                 </div>
                 <h2
@@ -374,13 +345,13 @@ function RafeeqRegisterPage() {
                     type="button"
                     variant="outline"
                     onClick={handleResetForAnother}
-                    className="h-10 px-5 text-sm justify-center rounded-lg"
+                    className="h-10 px-5 text-sm border-slate-300 hover:bg-[#E3F3E5] hover:text-[#115E19] justify-center rounded-lg"
                   >
                     {t("Register Another Volunteer")}
                   </Button>
                   <Button
                     asChild
-                    className="h-10 px-5 text-sm bg-[#0B4F32] hover:bg-[#083D26] text-white justify-center rounded-lg"
+                    className="h-10 px-5 text-sm bg-[#F57C1F] hover:bg-[#E06B12] text-white font-semibold justify-center rounded-lg"
                   >
                     <Link to="/">{t("Return to Home Page")}</Link>
                   </Button>
@@ -390,7 +361,7 @@ function RafeeqRegisterPage() {
               <form onSubmit={handleSubmit} className="space-y-8" noValidate>
                 {/* Group 1 */}
                 <div className="space-y-4">
-                  <h2 className="border-b border-slate-200 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B4F32]">
+                  <h2 className="border-b border-[#197A22]/20 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#197A22]">
                     {t("1. Personal & Contact Information")}
                   </h2>
 
@@ -489,7 +460,7 @@ function RafeeqRegisterPage() {
                             onChange={(e) =>
                               handleSameAsCallingToggle(e.target.checked)
                             }
-                            className="size-4 rounded border-slate-300"
+                            className="size-4 rounded border-slate-300 accent-[#197A22]"
                           />
                           {t("Same as calling number")}
                         </label>
@@ -516,7 +487,7 @@ function RafeeqRegisterPage() {
 
                 {/* Group 2 */}
                 <div className="space-y-4">
-                  <h2 className="border-b border-slate-200 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B4F32]">
+                  <h2 className="border-b border-[#197A22]/20 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#197A22]">
                     {t("2. Residential Address & Nearest Mosque")}
                   </h2>
 
@@ -663,7 +634,7 @@ function RafeeqRegisterPage() {
 
                 {/* Group 3 */}
                 <div className="space-y-4">
-                  <h2 className="border-b border-slate-200 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#0B4F32]">
+                  <h2 className="border-b border-[#197A22]/20 pb-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-[#197A22]">
                     {t("3. Membership, Profession & Contribution")}
                   </h2>
 
@@ -766,7 +737,7 @@ function RafeeqRegisterPage() {
                         {t("15. Willingness to Contribute *")}
                       </p>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-4 space-y-1.5">
+                        <div className="rounded-xl border border-[#197A22]/20 bg-[#D8F0DB]/45 p-4 space-y-1.5">
                           <Label className="text-sm font-semibold text-slate-800">
                             {t("Willing to contribute your time?")}
                           </Label>
@@ -795,7 +766,7 @@ function RafeeqRegisterPage() {
                           )}
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-[#F8F9F7] p-4 space-y-1.5">
+                        <div className="rounded-xl border border-[#197A22]/20 bg-[#D8F0DB]/45 p-4 space-y-1.5">
                           <Label className="text-sm font-semibold text-slate-800">
                             {t(
                               "Willing to contribute financially? (Minimum ₹50/month)",
@@ -843,7 +814,7 @@ function RafeeqRegisterPage() {
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="h-11 w-full sm:w-auto sm:min-w-[260px] px-6 bg-[#0B4F32] hover:bg-[#083D26] text-white font-semibold text-sm sm:text-base rounded-lg"
+                    className="h-11 w-full sm:w-auto sm:min-w-[260px] px-6 bg-[#F57C1F] hover:bg-[#E06B12] text-white font-bold text-sm sm:text-base rounded-lg"
                   >
                     {submitting ? (
                       <>
@@ -862,7 +833,7 @@ function RafeeqRegisterPage() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-auto bg-[#073822] text-emerald-100/85 border-t border-emerald-900">
+      <footer className="mt-auto bg-[#0E5215] text-[#F1F8EF] border-t border-[#197A22]">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
@@ -874,7 +845,7 @@ function RafeeqRegisterPage() {
             {settings.contactPhone && (
               <a
                 href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactPhone}
               </a>
@@ -882,14 +853,14 @@ function RafeeqRegisterPage() {
             {settings.contactEmail && (
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="text-[#E6C65C] hover:underline"
+                className="text-[#FFB067] hover:underline"
               >
                 {settings.contactEmail}
               </a>
             )}
             <Link
               to="/dashboard"
-              className="font-semibold text-[#E6C65C] hover:underline"
+              className="font-semibold text-[#FFB067] hover:underline"
             >
               {t("Member Portal →")}
             </Link>
