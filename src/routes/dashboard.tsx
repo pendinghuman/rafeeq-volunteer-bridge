@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Trash2,
   UserCheck,
+  UserPlus,
   Users,
   X,
 } from "lucide-react";
@@ -29,6 +30,10 @@ import {
   getRafeeqRegistrations,
   type RafeeqRegistration,
 } from "@/lib/rafeeq.functions";
+import {
+  getCurrentAuthorizedRole,
+  type PortalRole,
+} from "@/lib/portal-auth";
 import {
   DEFAULT_SITE_SETTINGS,
   loadSiteSettings,
@@ -87,16 +92,34 @@ const UNION_TERRITORIES = new Set<string>([
 
 type RafeeqRegistrationRow = RafeeqRegistration;
 
+interface PortalAdminEntry {
+  user_id: string;
+  email: string;
+  role: PortalRole;
+  created_at: string;
+}
+
 function RafeeqDashboardPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [authChecking, setAuthChecking] = useState(true);
+  const [userRole, setUserRole] = useState<PortalRole | null>(null);
   const [memberEmail, setMemberEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [updatingPassword, setUpdatingPassword] = useState(false);
+
+  // Super Admin: Add Admin state
+  const [portalAdmins, setPortalAdmins] = useState<PortalAdminEntry[]>([]);
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
+  const [adminStatus, setAdminStatus] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
   const [activeTab, setActiveTab] = useState<"volunteers" | "settings">(
     "volunteers",
@@ -134,6 +157,17 @@ function RafeeqDashboardPage() {
     return () => window.removeEventListener("rafeeq-settings-updated", onUpdate);
   }, []);
 
+  async function fetchPortalAdmins() {
+    const { data, error: rolesErr } = await (supabaseClient as any)
+      .from("portal_roles")
+      .select("user_id, email, role, created_at")
+      .order("created_at", { ascending: true });
+
+    if (!rolesErr && Array.isArray(data)) {
+      setPortalAdmins(data as PortalAdminEntry[]);
+    }
+  }
+
   async function fetchRegistrations() {
     setLoading(true);
     setError(null);
@@ -170,9 +204,23 @@ function RafeeqDashboardPage() {
         void navigate({ to: "/login", replace: true });
         return;
       }
+
+      const role = await getCurrentAuthorizedRole(data.user.id);
+      if (!active) return;
+
+      if (!role) {
+        await supabaseClient.auth.signOut();
+        void navigate({ to: "/login", replace: true });
+        return;
+      }
+
+      setUserRole(role);
       setMemberEmail(data.user.email ?? "");
       setAuthChecking(false);
       void fetchRegistrations();
+      if (role === "super_admin") {
+        void fetchPortalAdmins();
+      }
     }
 
     void verifyAuth();
@@ -194,6 +242,75 @@ function RafeeqDashboardPage() {
   async function handleSignOut() {
     await supabaseClient.auth.signOut({ scope: "global" });
     void navigate({ to: "/login", replace: true });
+  }
+
+  async function handleAddAdmin(e: React.FormEvent) {
+    e.preventDefault();
+    setAdminStatus(null);
+
+    if (userRole !== "super_admin") {
+      setAdminStatus({
+        type: "error",
+        message: t("Only the Super Admin can add new Admin accounts."),
+      });
+      return;
+    }
+
+    const trimmedEmail = newAdminEmail.trim().toLowerCase();
+    if (!trimmedEmail || newAdminPassword.length < 8) {
+      setAdminStatus({
+        type: "error",
+        message: t(
+          "Please enter a valid Admin email and a password of at least 8 characters.",
+        ),
+      });
+      return;
+    }
+
+    setCreatingAdmin(true);
+    try {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      
+      const { data, error: fnError } = await supabaseClient.functions.invoke(
+            "create-admin",
+            {
+              body: { email: trimmedEmail, password: newAdminPassword },
+              ...(accessToken
+                ? { headers: { Authorization: `Bearer ${accessToken}` } }
+                : {}),
+            },
+          );
+
+      if (fnError || data?.error) {
+        setAdminStatus({
+          type: "error",
+          message:
+            data?.error ||
+            fnError?.message ||
+            t("Failed to create Admin account."),
+        });
+        return;
+      }
+
+      setNewAdminEmail("");
+      setNewAdminPassword("");
+      setAdminStatus({
+        type: "success",
+        message: `${t("Admin account created for ")}${trimmedEmail}.`,
+      });
+      void fetchPortalAdmins();
+    } catch (err) {
+      setAdminStatus({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : t("Failed to create Admin account."),
+      });
+    } finally {
+      setCreatingAdmin(false);
+    }
   }
 
   async function handleChangePassword(e: React.FormEvent) {
@@ -499,12 +616,17 @@ function RafeeqDashboardPage() {
             </h1>
           </div>
           {memberEmail && (
-            <div className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[#FFB067]/45 bg-[#0E5215]/75 px-3.5 py-1.5 text-xs sm:text-sm text-[#F1F8EF]">
+            <div className="inline-flex flex-wrap items-center gap-2 self-start sm:self-auto rounded-full border border-[#FFB067]/45 bg-[#0E5215]/75 px-3.5 py-1.5 text-xs sm:text-sm text-[#F1F8EF]">
               <ShieldCheck className="size-4 shrink-0 text-[#F57C1F]" />
               <span className="truncate max-w-[240px] sm:max-w-none">
                 {t("Signed in as ")}
                 <strong>{memberEmail}</strong>
               </span>
+              {userRole && (
+                <span className="rounded-full bg-[#F57C1F] px-2 py-0.5 text-[11px] font-bold uppercase text-white">
+                  {userRole === "super_admin" ? "Super Admin" : "Admin"}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -1065,7 +1187,7 @@ function RafeeqDashboardPage() {
             )}
           </div>
         ) : (
-          /* Settings & Credentials */
+          /* Settings, Super Admin User Management & Credentials */
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
             <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
               <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-5 py-5 sm:px-6 text-white">
@@ -1356,75 +1478,186 @@ function RafeeqDashboardPage() {
               </form>
             </div>
 
-            <div className="lg:col-span-5 overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
-              <div className="border-b border-[#197A22]/30 bg-[#0E5215] px-5 py-5 sm:px-6 text-white">
-                <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-                  <KeyRound className="size-4 text-[#F57C1F]" />
-                  {t("Member Credentials")}
-                </h3>
-                <p className="mt-1 text-xs text-[#FFB067] break-all">
-                  {memberEmail}
-                </p>
-                <p className="mt-1 text-xs sm:text-sm text-[#E2F2DE]">
-                  {t(
-                    "Updating your password will sign you out immediately and require you to log in again with the new credentials.",
-                  )}
-                </p>
-              </div>
+            <div className="lg:col-span-5 space-y-6">
+              {userRole === "super_admin" && (
+                <div className="overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
+                  <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-5 py-5 sm:px-6 text-white">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
+                      Super Admin Control
+                    </p>
+                    <h3 className="mt-1 text-lg sm:text-xl font-bold flex items-center gap-2">
+                      <UserPlus className="size-4 text-[#FFB067]" />
+                      Add New Admin User
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm text-[#F1F8EF]">
+                      Create a separate Admin login with its own email and
+                      password.
+                    </p>
+                  </div>
 
-              <form
-                onSubmit={handleChangePassword}
-                className="space-y-4 p-5 sm:p-6 text-sm"
-              >
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="newPassword"
-                    className="text-sm font-semibold"
+                  <form
+                    onSubmit={handleAddAdmin}
+                    className="space-y-4 p-5 sm:p-6 text-sm"
                   >
-                    {t("New Password")}
-                  </Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    placeholder={t("Minimum 8 characters")}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-10 text-sm"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="confirmPassword"
-                    className="text-sm font-semibold"
-                  >
-                    {t("Confirm New Password")}
-                  </Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    placeholder={t("Re-enter new password")}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="h-10 text-sm"
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="newAdminEmail"
+                        className="text-sm font-semibold"
+                      >
+                        Admin Email Address
+                      </Label>
+                      <Input
+                        id="newAdminEmail"
+                        type="email"
+                        placeholder="admin@rafiq.org.in"
+                        value={newAdminEmail}
+                        onChange={(e) => setNewAdminEmail(e.target.value)}
+                        className="h-10 text-sm"
+                      />
+                    </div>
 
-                {passwordError && (
-                  <p className="text-xs sm:text-sm font-medium text-destructive">
-                    {t(passwordError)}
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="newAdminPassword"
+                        className="text-sm font-semibold"
+                      >
+                        Admin Password
+                      </Label>
+                      <Input
+                        id="newAdminPassword"
+                        type="password"
+                        placeholder={t("Minimum 8 characters")}
+                        value={newAdminPassword}
+                        onChange={(e) => setNewAdminPassword(e.target.value)}
+                        className="h-10 text-sm"
+                      />
+                    </div>
+
+                    {adminStatus && (
+                      <p
+                        className={`rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-medium ${
+                          adminStatus.type === "success"
+                            ? "bg-[#D8F0DB]/70 border border-[#197A22]/25 text-[#14651C]"
+                            : "bg-destructive/10 text-destructive"
+                        }`}
+                      >
+                        {adminStatus.message}
+                      </p>
+                    )}
+
+                    <Button
+                      type="submit"
+                      disabled={creatingAdmin}
+                      className="h-10 px-5 text-sm bg-[#F57C1F] hover:bg-[#E06B12] text-white font-bold w-full justify-center"
+                    >
+                      {creatingAdmin ? "Creating Admin..." : "Create Admin User"}
+                    </Button>
+
+                    {portalAdmins.length > 0 && (
+                      <div className="border-t border-slate-200 pt-3 space-y-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                          Authorized Portal Accounts ({portalAdmins.length})
+                        </p>
+                        <ul className="space-y-1.5 text-xs">
+                          {portalAdmins.map((account) => (
+                            <li
+                              key={account.user_id}
+                              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                            >
+                              <span className="truncate font-medium text-slate-800">
+                                {account.email}
+                              </span>
+                              <Badge
+                                variant="outline"
+                                className={
+                                  account.role === "super_admin"
+                                    ? "border-[#F57C1F]/40 bg-[#FFF3E8] text-[#E06B12]"
+                                    : "border-[#197A22]/30 bg-[#D8F0DB] text-[#14651C]"
+                                }
+                              >
+                                {account.role === "super_admin"
+                                  ? "Super Admin"
+                                  : "Admin"}
+                              </Badge>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </form>
+                </div>
+              )}
+
+              <div className="overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
+                <div className="border-b border-[#197A22]/30 bg-[#0E5215] px-5 py-5 sm:px-6 text-white">
+                  <h3 className="text-lg sm:text-xl font-bold flex items-center gap-2">
+                    <KeyRound className="size-4 text-[#F57C1F]" />
+                    {t("Member Credentials")}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#FFB067] break-all">
+                    {memberEmail}
                   </p>
-                )}
+                  <p className="mt-1 text-xs sm:text-sm text-[#E2F2DE]">
+                    {t(
+                      "Updating your password will sign you out immediately and require you to log in again with the new credentials.",
+                    )}
+                  </p>
+                </div>
 
-                <Button
-                  type="submit"
-                  disabled={updatingPassword}
-                  className="h-10 px-5 text-sm bg-[#197A22] hover:bg-[#115E19] text-white font-semibold w-full justify-center"
+                <form
+                  onSubmit={handleChangePassword}
+                  className="space-y-4 p-5 sm:p-6 text-sm"
                 >
-                  {updatingPassword
-                    ? t("Updating...")
-                    : t("Update Password & Re-Login")}
-                </Button>
-              </form>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="newPassword"
+                      className="text-sm font-semibold"
+                    >
+                      {t("New Password")}
+                    </Label>
+                    <Input
+                      id="newPassword"
+                      type="password"
+                      placeholder={t("Minimum 8 characters")}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="h-10 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="confirmPassword"
+                      className="text-sm font-semibold"
+                    >
+                      {t("Confirm New Password")}
+                    </Label>
+                    <Input
+                      id="confirmPassword"
+                      type="password"
+                      placeholder={t("Re-enter new password")}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="h-10 text-sm"
+                    />
+                  </div>
+
+                  {passwordError && (
+                    <p className="text-xs sm:text-sm font-medium text-destructive">
+                      {t(passwordError)}
+                    </p>
+                  )}
+
+                  <Button
+                    type="submit"
+                    disabled={updatingPassword}
+                    className="h-10 px-5 text-sm bg-[#197A22] hover:bg-[#115E19] text-white font-semibold w-full justify-center"
+                  >
+                    {updatingPassword
+                      ? t("Updating...")
+                      : t("Update Password & Re-Login")}
+                  </Button>
+                </form>
+              </div>
             </div>
           </div>
         )}
