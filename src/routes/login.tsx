@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { getCurrentAuthorizedRole } from "@/lib/portal-auth";
 import {
   DEFAULT_SITE_SETTINGS,
   loadSiteSettings,
@@ -69,8 +70,15 @@ function MemberLoginPage() {
     let active = true;
     async function checkSession() {
       const { data } = await supabase.auth.getUser();
-      if (active && data.user) {
+      if (!active || !data.user) return;
+
+      const role = await getCurrentAuthorizedRole(data.user.id);
+      if (!active) return;
+
+      if (role) {
         void navigate({ to: "/dashboard", replace: true });
+      } else {
+        await supabase.auth.signOut();
       }
     }
     void checkSession();
@@ -90,13 +98,25 @@ function MemberLoginPage() {
 
     setSubmitting(true);
     try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data: signInData, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-      if (signInError) {
-        setError(t(signInError.message));
+      if (signInError || !signInData.user) {
+        setError(t(signInError?.message || "Unable to sign in. Please check your credentials."));
+        return;
+      }
+
+      const role = await getCurrentAuthorizedRole(signInData.user.id);
+      if (!role) {
+        await supabase.auth.signOut();
+        setError(
+          t(
+            "This account is not authorized for dashboard access. Contact the Super Admin.",
+          ),
+        );
         return;
       }
 
@@ -164,7 +184,7 @@ function MemberLoginPage() {
         </div>
       </header>
 
-      {/* Login Card */}
+      {/* Login Card — Email & Password Only */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-sm">
           <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-6 py-6 text-white">
