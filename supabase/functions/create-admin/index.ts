@@ -7,6 +7,41 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 };
 
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "test.com",
+  "invalid.com",
+  "localhost",
+  "mailinator.com",
+  "guerrillamail.com",
+  "tempmail.com",
+  "10minutemail.com",
+  "yopmail.com",
+  "trashmail.com",
+]);
+
+function isValidVerifiedEmail(email: string): boolean {
+  if (!email || email.length > 254 || email.includes("..")) return false;
+  const emailRegex =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+  if (!emailRegex.test(email)) return false;
+
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  const tld = domain.split(".").pop() ?? "";
+  if (tld.length < 2 || BLOCKED_EMAIL_DOMAINS.has(domain)) return false;
+
+  return true;
+}
+
+function jsonResponse(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -17,18 +52,18 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: "Missing authorization header." }),
-        {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+    if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+      return jsonResponse(
+        { error: "Server configuration missing Supabase environment keys." },
+        500,
       );
     }
 
-    // 1. Verify caller identity
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return jsonResponse({ error: "Missing authorization header." }, 401);
+    }
+
     const callerClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -39,16 +74,9 @@ Deno.serve(async (req) => {
     } = await callerClient.auth.getUser();
 
     if (userError || !caller) {
-      return new Response(
-        JSON.stringify({ error: "Invalid or expired session." }),
-        {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
-      );
+      return jsonResponse({ error: "Invalid or expired session." }, 401);
     }
 
-    // 2. Verify caller is a Super Admin using Service Role client
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
     const { data: callerRole, error: roleError } = await adminClient
@@ -58,96 +86,72 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (roleError || callerRole?.role !== "super_admin") {
-      return new Response(
-        JSON.stringify({
-          error: "Forbidden: Only the Super Admin can create Admin users.",
-        }),
-        {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+      return jsonResponse(
+        { error: "Forbidden: Only the Super Admin can invite Admin users." },
+        403,
       );
     }
 
-    // 3. Validate incoming Admin credentials
     const body = await req.json();
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
-    const password = String(body?.password ?? "");
+    const redirectTo =
+      String(body?.redirectTo ?? "").trim() ||
+      `${req.headers.get("origin") ?? "https://rafiq.org.in"}/set-password`;
 
-    if (!email || password.length < 8) {
-      return new Response(
-        JSON.stringify({
-          error: "A valid email and a password of at least 8 characters are required.",
-        }),
+    if (!isValidVerifiedEmail(email)) {
+      return jsonResponse(
         {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          error:
+            "Please enter a real, valid email address (disposable or test domains are not allowed).",
         },
+        400,
       );
     }
 
-    // 4. Create the new Auth user
-    const { data: created, error: createError } =
-      await adminClient.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
+    const { data: invited, error: inviteError } =
+      await adminClient.auth.admin.inviteUserByEmail(email, {
+        redirectTo,
       });
 
-    if (createError || !created.user) {
-      return new Response(
-        JSON.stringify({
-          error: createError?.message || "Failed to create Auth user.",
-        }),
-        {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+    if (inviteError || !invited.user) {
+      return jsonResponse(
+        { error: inviteError?.message || "Failed to send Admin invite email." },
+        400,
       );
     }
 
-    // 5. Assign 'admin' role in portal_roles
-    const { error: insertRoleError } = await adminClient
+    const { error: upsertRoleError } = await adminClient
       .from("portal_roles")
-      .insert({
-        user_id: created.user.id,
-        email,
-        role: "admin",
-      });
-
-    if (insertRoleError) {
-      return new Response(
-        JSON.stringify({ error: insertRoleError.message }),
+      .upsert(
         {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          user_id: invited.user.id,
+          email,
+          role: "admin",
         },
+        { onConflict: "user_id" },
       );
+
+    if (upsertRoleError) {
+      return jsonResponse({ error: upsertRoleError.message }, 400);
     }
 
-    return new Response(
-      JSON.stringify({
+    return jsonResponse(
+      {
         success: true,
-        user_id: created.user.id,
+        user_id: invited.user.id,
         email,
         role: "admin",
-      }),
-      {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
       },
+      200,
     );
   } catch (err) {
-    return new Response(
-      JSON.stringify({
-        error: err instanceof Error ? err.message : "Unexpected server error.",
-      }),
+    return jsonResponse(
       {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        error: err instanceof Error ? err.message : "Unexpected server error.",
       },
+      500,
     );
   }
 });
