@@ -6,6 +6,34 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  "example.com",
+  "example.org",
+  "example.net",
+  "test.com",
+  "invalid.com",
+  "localhost",
+  "mailinator.com",
+  "guerrillamail.com",
+  "tempmail.com",
+  "10minutemail.com",
+  "yopmail.com",
+  "trashmail.com",
+]);
+
+function isValidVerifiedEmail(email: string): boolean {
+  if (!email || email.length > 254 || email.includes("..")) return false;
+  const emailRegex =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+  if (!emailRegex.test(email)) return false;
+
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  const tld = domain.split(".").pop() ?? "";
+  if (tld.length < 2 || BLOCKED_EMAIL_DOMAINS.has(domain)) return false;
+
+  return true;
+}
+
 function jsonResponse(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -24,6 +52,10 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
+      return jsonResponse(
+        { error: "Server configuration missing Supabase environment keys." },
+        500,
+      );
       return jsonResponse({ error: "Server configuration missing Supabase environment keys." }, 500);
     }
 
@@ -54,6 +86,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (roleError || callerRole?.role !== "super_admin") {
+      return jsonResponse(
+        { error: "Forbidden: Only the Super Admin can invite Admin users." },
+        403,
+      );
       return jsonResponse({ error: "Forbidden: Only the Super Admin can create Admin users." }, 403);
     }
 
@@ -61,8 +97,15 @@ Deno.serve(async (req) => {
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
-    const password = String(body?.password ?? "");
+    const redirectTo =
+      String(body?.redirectTo ?? "").trim() ||
+      `${req.headers.get("origin") ?? "https://rafiq.org.in"}/set-password`;
 
+    if (!isValidVerifiedEmail(email)) {
+      return jsonResponse(
+        {
+          error:
+            "Please enter a real, valid email address (disposable or test domains are not allowed).",
     if (!email || !email.includes("@") || password.length < 8) {
       return jsonResponse(
         {
@@ -72,6 +115,28 @@ Deno.serve(async (req) => {
       );
     }
 
+    const { data: invited, error: inviteError } =
+      await adminClient.auth.admin.inviteUserByEmail(email, {
+        redirectTo,
+      });
+
+    if (inviteError || !invited.user) {
+      return jsonResponse(
+        { error: inviteError?.message || "Failed to send Admin invite email." },
+        400,
+      );
+    }
+
+    const { error: upsertRoleError } = await adminClient
+      .from("portal_roles")
+      .upsert(
+        {
+          user_id: invited.user.id,
+          email,
+          role: "admin",
+        },
+        { onConflict: "user_id" },
+      );
     const { data: created, error: createError } = await adminClient.auth.admin.createUser({
       email,
       password,
@@ -98,7 +163,7 @@ Deno.serve(async (req) => {
     return jsonResponse(
       {
         success: true,
-        user_id: created.user.id,
+        user_id: invited.user.id,
         email,
         role: "admin",
       },

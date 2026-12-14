@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { PortalHeader } from "@/components/portal-header";
 import {
   DEFAULT_SITE_SETTINGS,
   loadSiteSettings,
@@ -174,17 +175,24 @@ function RafeeqLandingPage() {
         </div>
       </div>
 
-      {/* Main Sticky Interactive Institutional Header */}
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <div className="min-w-0 flex-1 lg:flex-initial">
-            <PortalBrand settings={settings} />
-          </div>
-
-          {/* Desktop Interactive Section Pills */}
+      <PortalHeader
+        settings={settings}
+        navItems={NAV_ITEMS.map((item) => ({
+          key: item.id,
+          label: item.label,
+          active: activeSection === item.id,
+          onClick: () => {
+            const target = document.getElementById(item.id);
+            if (target) {
+              setActiveSection(item.id);
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          },
+        }))}
+        desktopCenterNav={
           <nav
             aria-label="Page sections"
-            className="hidden xl:flex items-center gap-1 rounded-full border border-slate-200/80 bg-[#FAF9F5] p-1 text-sm font-medium"
+            className="flex items-center gap-1 rounded-full border border-slate-200/80 bg-[#FAF9F5] p-1 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
@@ -210,70 +218,15 @@ function RafeeqLandingPage() {
               );
             })}
           </nav>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            <div className="scale-90 origin-right sm:scale-100">
-              <LanguageSwitcher />
-            </div>
-            <Button
-              asChild
-              className="h-9 sm:h-10 shrink-0 rounded-lg bg-[#197A22] px-2.5 sm:px-4 text-xs sm:text-sm font-semibold text-white hover:bg-[#13691B] transition-transform active:scale-95"
-            >
-              <Link to="/register">
-                <span className="sm:hidden">{t("Join")}</span>
-                <span className="hidden sm:inline">
-                  {t("Join as Volunteer")}
-                </span>
-                <ArrowRight className="ml-1 size-3.5 sm:ml-1.5 sm:size-4" />
-              </Link>
-            </Button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle section menu"
-              className="inline-flex xl:hidden size-9 sm:size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-[#FAF9F5] text-slate-700 hover:bg-[#E3F3E5] hover:text-[#197A22] transition-colors"
-            >
-              {mobileMenuOpen ? (
-                <X className="size-4 sm:size-5" />
-              ) : (
-                <Menu className="size-4 sm:size-5" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile & Tablet Interactive Section Drawer */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile page sections"
-            className="xl:hidden border-t border-slate-200 bg-white px-4 py-3 sm:px-6 shadow-md"
-          >
-            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3">
-              {NAV_ITEMS.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    onClick={(e) => handleNavClick(e, item.id)}
-                    className={`flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-[#197A22] text-white font-semibold"
-                        : "bg-[#FAF9F5] text-slate-700 hover:bg-[#E3F3E5] hover:text-[#115E19]"
-                    }`}
-                  >
-                    <span>{t(item.label)}</span>
-                    <ArrowRight
-                      className={`size-3.5 shrink-0 ${isActive ? "text-[#FFB067]" : "text-slate-400"}`}
-                    />
-                  </a>
-                );
-              })}
-            </div>
-          </nav>
-        )}
-      </header>
+        }
+        primaryAction={{
+          type: "link",
+          to: "/register",
+          label: "Join as Volunteer",
+          mobileLabel: "Join as Volunteer",
+          direction: "forward",
+        }}
+      />
 
       {/* SECTION 1 (ODD — HERO RAFIQ GREEN): Hero Banner */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] text-white">

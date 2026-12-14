@@ -2,9 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  CheckCircle2,
   Globe,
   Loader2,
   LockKeyhole,
+  Mail,
   MapPin,
   ShieldCheck,
 } from "lucide-react";
@@ -59,6 +61,10 @@ function MemberLoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [forgotMode, setForgotMode] = useState(false);
+  const [sendingReset, setSendingReset] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+
   useEffect(() => {
     setSettings(loadSiteSettings());
     const onUpdate = () => setSettings(loadSiteSettings());
@@ -90,6 +96,7 @@ function MemberLoginPage() {
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setResetNotice(null);
 
     if (!email.trim() || !password) {
       setError(t("Please enter both your email address and password."));
@@ -105,7 +112,12 @@ function MemberLoginPage() {
         });
 
       if (signInError || !signInData.user) {
-        setError(t(signInError?.message || "Unable to sign in. Please check your credentials."));
+        setError(
+          t(
+            signInError?.message ||
+              "Unable to sign in. Please check your credentials.",
+          ),
+        );
         return;
       }
 
@@ -129,6 +141,46 @@ function MemberLoginPage() {
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setError(null);
+    setResetNotice(null);
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !trimmedEmail.includes("@")) {
+      setError(
+        t("Enter your registered email address first to receive a reset link."),
+      );
+      return;
+    }
+
+    setSendingReset(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+        trimmedEmail,
+        {
+          redirectTo: `${window.location.origin}/set-password`,
+        },
+      );
+
+      if (resetError) {
+        setError(resetError.message);
+        return;
+      }
+
+      setResetNotice(
+        `${t("A password reset link has been sent to ")}${trimmedEmail}. ${t("Open your inbox and click the link to create a new password.")}`,
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? t(err.message)
+          : t("Unable to send password reset email."),
+      );
+    } finally {
+      setSendingReset(false);
     }
   }
 
@@ -184,7 +236,7 @@ function MemberLoginPage() {
         </div>
       </header>
 
-      {/* Login Card — Email & Password Only */}
+      {/* Login & Password Recovery Card */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-sm">
           <div className="border-b border-[#197A22]/30 bg-gradient-to-br from-[#238E2C] via-[#197A22] to-[#115E19] px-6 py-6 text-white">
@@ -196,12 +248,16 @@ function MemberLoginPage() {
               className="mt-2.5 text-2xl font-bold"
               style={{ fontFamily: "var(--font-display)" }}
             >
-              {t("Sign in to Dashboard")}
+              {forgotMode ? t("Reset Password") : t("Sign in to Dashboard")}
             </h1>
             <p className="mt-1 text-sm text-[#F1F8EF]">
-              {t(
-                "Enter your authorized credentials to view volunteer registrations and manage portal settings.",
-              )}
+              {forgotMode
+                ? t(
+                    "Enter your registered email address to receive a verification link to set a new password.",
+                  )
+                : t(
+                    "Enter your authorized credentials to view volunteer registrations and manage portal settings.",
+                  )}
             </p>
           </div>
 
@@ -221,20 +277,35 @@ function MemberLoginPage() {
               />
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-sm font-semibold">
-                {t("Password")}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder={t("Enter your password")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 text-sm"
-              />
-            </div>
+            {!forgotMode && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-sm font-semibold">
+                    {t("Password")}
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForgotMode(true);
+                      setError(null);
+                      setResetNotice(null);
+                    }}
+                    className="text-xs font-semibold text-[#197A22] hover:underline"
+                  >
+                    {t("Forgot password?")}
+                  </button>
+                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder={t("Enter your password")}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="h-10 text-sm"
+                />
+              </div>
+            )}
 
             {error && (
               <p
@@ -245,23 +316,65 @@ function MemberLoginPage() {
               </p>
             )}
 
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="h-10 w-full bg-[#197A22] hover:bg-[#115E19] text-white font-semibold text-sm rounded-lg"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  {t("Signing in...")}
-                </>
-              ) : (
-                <>
-                  <LockKeyhole className="mr-2 size-4" />
-                  {t("Sign In to Member Dashboard")}
-                </>
-              )}
-            </Button>
+            {resetNotice && (
+              <p className="flex items-start gap-2 rounded-lg border border-[#197A22]/25 bg-[#D8F0DB]/70 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-[#14651C]">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+                <span>{resetNotice}</span>
+              </p>
+            )}
+
+            {forgotMode ? (
+              <div className="space-y-2.5">
+                <Button
+                  type="button"
+                  disabled={sendingReset}
+                  onClick={() => void handleForgotPassword()}
+                  className="h-10 w-full bg-[#F57C1F] hover:bg-[#E06B12] text-white font-semibold text-sm rounded-lg"
+                >
+                  {sendingReset ? (
+                    <>
+                      <Loader2 className="mr-2 size-4 animate-spin" />
+                      {t("Sending reset link...")}
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="mr-2 size-4" />
+                      {t("Send Password Reset Link")}
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setForgotMode(false);
+                    setError(null);
+                    setResetNotice(null);
+                  }}
+                  className="h-10 w-full border-slate-300 text-sm font-semibold rounded-lg"
+                >
+                  {t("Back to Sign In")}
+                </Button>
+              </div>
+            ) : (
+              <Button
+                type="submit"
+                disabled={submitting}
+                className="h-10 w-full bg-[#197A22] hover:bg-[#115E19] text-white font-semibold text-sm rounded-lg"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    {t("Signing in...")}
+                  </>
+                ) : (
+                  <>
+                    <LockKeyhole className="mr-2 size-4" />
+                    {t("Sign In to Member Dashboard")}
+                  </>
+                )}
+              </Button>
+            )}
           </form>
         </div>
       </main>
