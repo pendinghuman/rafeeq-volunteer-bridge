@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      authorized_portal_users: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          is_active: boolean
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id?: string
+          is_active?: boolean
+          role?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          is_active?: boolean
+          role?: string
+        }
+        Relationships: []
+      }
       rafeeq_registrations: {
         Row: {
           area_name: string | null
