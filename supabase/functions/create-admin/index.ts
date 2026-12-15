@@ -97,7 +97,71 @@ Deno.serve(async (req) => {
     }
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
+    const body = await req.json();
+    const action = String(body?.action ?? "invite").trim();
 
+    // --- ACTIVATE INVITED ADMIN AFTER ACCEPTING INVITE & SETTING PASSWORD ---
+    if (action === "activate") {
+      const callerEmail = String(caller.email ?? "")
+        .trim()
+        .toLowerCase();
+      const invitedRole = caller.user_metadata?.portal_role;
+
+      if (!callerEmail) {
+        return jsonResponse({ error: "Verified email not found." }, 400);
+      }
+
+      // Check if already active in portal_roles
+      const { data: existingRole } = await adminClient
+        .from("portal_roles")
+        .select("user_id, role")
+        .eq("user_id", caller.id)
+        .maybeSingle();
+
+      if (existingRole) {
+        return jsonResponse(
+          {
+            success: true,
+            user_id: caller.id,
+            email: callerEmail,
+            role: existingRole.role,
+          },
+          200,
+        );
+      }
+
+      // Only activate users who were explicitly invited as portal admins
+      if (invitedRole !== "admin") {
+        return jsonResponse(
+          { error: "Forbidden: Account does not have a pending Admin invite." },
+          403,
+        );
+      }
+
+      const { error: insertRoleError } = await adminClient
+        .from("portal_roles")
+        .insert({
+          user_id: caller.id,
+          email: callerEmail,
+          role: "admin",
+        });
+
+      if (insertRoleError) {
+        return jsonResponse({ error: insertRoleError.message }, 400);
+      }
+
+      return jsonResponse(
+        {
+          success: true,
+          user_id: caller.id,
+          email: callerEmail,
+          role: "admin",
+        },
+        200,
+      );
+    }
+
+    // All other actions require an active Super Admin
     const { data: callerRole, error: roleError } = await adminClient
       .from("portal_roles")
       .select("role")
@@ -110,9 +174,6 @@ Deno.serve(async (req) => {
         403,
       );
     }
-
-    const body = await req.json();
-    const action = String(body?.action ?? "invite").trim();
 
     // --- DELETE ADMIN ACTION (Super Admin protected) ---
     if (action === "delete") {
@@ -170,7 +231,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // --- INVITE ADMIN ACTION ---
+    // --- INVITE ADMIN ACTION (Does NOT add to portal_roles until accepted) ---
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
@@ -188,9 +249,38 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Check if already an active admin/super_admin in portal_roles
+    const { data: alreadyActive } = await adminClient
+      .from("portal_roles")
+      .select("user_id, role")
+      .eq("email", email)
+      .maybeSingle();
+
+    if (alreadyActive) {
+      return jsonResponse(
+        { error: "This email is already registered as an active Admin." },
+        400,
+      );
+    }
+
+    // If a pending (unaccepted) auth user already exists, remove the stale pending user so a fresh invite can be sent
+    const { data: usersPage } = await adminClient.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+    const pendingUser = usersPage?.users?.find(
+      (u) => (u.email ?? "").toLowerCase() === email && !u.email_confirmed_at,
+    );
+    if (pendingUser) {
+      await adminClient.auth.admin.deleteUser(pendingUser.id);
+    }
+
     const { data: invited, error: inviteError } =
       await adminClient.auth.admin.inviteUserByEmail(email, {
         redirectTo,
+        data: {
+          portal_role: "admin",
+        },
       });
 
     if (inviteError || !invited.user) {
@@ -200,27 +290,12 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { error: upsertRoleError } = await adminClient
-      .from("portal_roles")
-      .upsert(
-        {
-          user_id: invited.user.id,
-          email,
-          role: "admin",
-        },
-        { onConflict: "user_id" },
-      );
-
-    if (upsertRoleError) {
-      return jsonResponse({ error: upsertRoleError.message }, 400);
-    }
-
     return jsonResponse(
       {
         success: true,
+        pending: true,
         user_id: invited.user.id,
         email,
-        role: "admin",
         redirectTo,
       },
       200,
