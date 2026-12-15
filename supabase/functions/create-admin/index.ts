@@ -3,8 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 const PRODUCTION_SITE_URL = "https://rafiq.org.in";
@@ -72,10 +71,7 @@ Deno.serve(async (req) => {
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-      return jsonResponse(
-        { error: "Server configuration missing Supabase environment keys." },
-        500,
-      );
+      return jsonResponse({ error: "Server configuration missing Supabase environment keys." }, 500);
     }
 
     const authHeader = req.headers.get("Authorization");
@@ -169,6 +165,51 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (roleError || callerRole?.role !== "super_admin") {
+      return jsonResponse({ error: "Forbidden: Only the Super Admin can manage Admin users." }, 403);
+    }
+
+    const body = await req.json();
+    const action = String(body?.action ?? "invite").trim();
+
+    // --- DELETE ADMIN ACTION (Super Admin protected) ---
+    if (action === "delete") {
+      const targetUserId = String(body?.user_id ?? "").trim();
+      if (!targetUserId) {
+        return jsonResponse({ error: "Target user ID is required." }, 400);
+      }
+      if (targetUserId === caller.id) {
+        return jsonResponse({ error: "Super Admin account cannot be deleted." }, 403);
+      }
+
+      const { data: targetRole, error: targetRoleErr } = await adminClient
+        .from("portal_roles")
+        .select("user_id, email, role")
+        .eq("user_id", targetUserId)
+        .maybeSingle();
+
+      if (targetRoleErr || !targetRole) {
+        return jsonResponse({ error: "Target Admin account not found." }, 404);
+      }
+      if (targetRole.role === "super_admin") {
+        return jsonResponse({ error: "Forbidden: Super Admin accounts are protected." }, 403);
+      }
+
+      const { error: deleteRoleError } = await adminClient
+        .from("portal_roles")
+        .delete()
+        .eq("user_id", targetUserId)
+        .eq("role", "admin");
+
+      if (deleteRoleError) {
+        return jsonResponse({ error: deleteRoleError.message }, 400);
+      }
+
+      const { error: deleteAuthError } = await adminClient.auth.admin.deleteUser(targetUserId);
+
+      if (deleteAuthError) {
+        return jsonResponse({ error: deleteAuthError.message }, 400);
+      }
+
       return jsonResponse(
         { error: "Forbidden: Only the Super Admin can manage Admin users." },
         403,
@@ -232,18 +273,25 @@ Deno.serve(async (req) => {
     }
 
     // --- INVITE ADMIN ACTION (Does NOT add to portal_roles until accepted) ---
+        {
+          success: true,
+          deleted_user_id: targetUserId,
+          deleted_email: targetRole.email,
+        },
+        200,
+      );
+    }
+
+    // --- INVITE ADMIN ACTION ---
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
-    const redirectTo = resolveSafeRedirectUrl(
-      String(body?.redirectTo ?? "").trim(),
-    );
+    const redirectTo = resolveSafeRedirectUrl(String(body?.redirectTo ?? "").trim());
 
     if (!isValidVerifiedEmail(email)) {
       return jsonResponse(
         {
-          error:
-            "Please enter a real, valid email address (disposable or test domains are not allowed).",
+          error: "Please enter a real, valid email address (disposable or test domains are not allowed).",
         },
         400,
       );
@@ -282,12 +330,25 @@ Deno.serve(async (req) => {
           portal_role: "admin",
         },
       });
+    const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
+      redirectTo,
+    });
 
     if (inviteError || !invited.user) {
-      return jsonResponse(
-        { error: inviteError?.message || "Failed to send Admin invite email." },
-        400,
-      );
+      return jsonResponse({ error: inviteError?.message || "Failed to send Admin invite email." }, 400);
+    }
+
+    const { error: upsertRoleError } = await adminClient.from("portal_roles").upsert(
+      {
+        user_id: invited.user.id,
+        email,
+        role: "admin",
+      },
+      { onConflict: "user_id" },
+    );
+
+    if (upsertRoleError) {
+      return jsonResponse({ error: upsertRoleError.message }, 400);
     }
 
     return jsonResponse(

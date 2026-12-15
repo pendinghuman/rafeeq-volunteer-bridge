@@ -42,6 +42,28 @@ export type Database = {
         }
         Relationships: []
       }
+      portal_roles: {
+        Row: {
+          created_at: string
+          email: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       rafeeq_registrations: {
         Row: {
           area_name: string | null
@@ -143,6 +165,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

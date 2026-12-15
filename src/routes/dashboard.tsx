@@ -27,14 +27,8 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  getRafeeqRegistrations,
-  type RafeeqRegistration,
-} from "@/lib/rafeeq.functions";
-import {
-  getCurrentAuthorizedRole,
-  type PortalRole,
-} from "@/lib/portal-auth";
+import { getRafeeqRegistrations, type RafeeqRegistration } from "@/lib/rafeeq.functions";
+import { getCurrentAuthorizedRole, type PortalRole } from "@/lib/portal-auth";
 import {
   DEFAULT_SITE_SETTINGS,
   loadSiteSettings,
@@ -59,8 +53,7 @@ export const Route = createFileRoute("/dashboard")({
       },
       {
         name: "description",
-        content:
-          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+        content: "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
       },
       {
         property: "og:title",
@@ -68,8 +61,7 @@ export const Route = createFileRoute("/dashboard")({
       },
       {
         property: "og:description",
-        content:
-          "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
+        content: "Manage Rafeeq volunteer registrations, filter local unit records, and update portal settings.",
       },
       { property: "og:url", content: "https://rafiq.org.in/dashboard" },
       { property: "og:type", content: "website" },
@@ -140,12 +132,7 @@ function validateEmailAddress(rawEmail: string): {
 
 type RafeeqRegistrationRow = RafeeqRegistration;
 
-type DashboardSection =
-  | "volunteers"
-  | "settings"
-  | "add-admin"
-  | "admin-list"
-  | "password";
+type DashboardSection = "volunteers" | "settings" | "add-admin" | "admin-list" | "password";
 
 interface PortalAdminEntry {
   user_id: string;
@@ -182,12 +169,9 @@ function RafeeqDashboardPage() {
     message: string;
   } | null>(null);
 
-  const [activeSection, setActiveSection] =
-    useState<DashboardSection>("volunteers");
+  const [activeSection, setActiveSection] = useState<DashboardSection>("volunteers");
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [draftSettings, setDraftSettings] = useState<SiteSettings>(
-    DEFAULT_SITE_SETTINGS,
-  );
+  const [draftSettings, setDraftSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
   const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -199,14 +183,9 @@ function RafeeqDashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [stateFilter, setStateFilter] = useState("ALL");
   const [professionFilter, setProfessionFilter] = useState("ALL");
-  const [memberFilter, setMemberFilter] = useState<
-    "ALL" | "EXISTING" | "NON_EXISTING"
-  >("ALL");
+  const [memberFilter, setMemberFilter] = useState<"ALL" | "EXISTING" | "NON_EXISTING">("ALL");
 
-  const emailValidation = useMemo(
-    () => validateEmailAddress(newAdminEmail),
-    [newAdminEmail],
-  );
+  const emailValidation = useMemo(() => validateEmailAddress(newAdminEmail), [newAdminEmail]);
 
   useEffect(() => {
     const loaded = loadSiteSettings();
@@ -246,18 +225,11 @@ function RafeeqDashboardPage() {
       setRows(
         (data ?? []).map((row) => ({
           ...row,
-          willing_to_contribute: Boolean(
-            row.willing_to_contribute_time ||
-              row.willing_to_contribute_financially,
-          ),
+          willing_to_contribute: Boolean(row.willing_to_contribute_time || row.willing_to_contribute_financially),
         })),
       );
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("Unable to load volunteer registrations from Supabase."),
-      );
+      setError(err instanceof Error ? err.message : t("Unable to load volunteer registrations from Supabase."));
     } finally {
       setLoading(false);
     }
@@ -342,18 +314,13 @@ function RafeeqDashboardPage() {
       const { data: sessionData } = await supabaseClient.auth.getSession();
       const accessToken = sessionData.session?.access_token;
 
-      const { data, error: fnError } = await supabaseClient.functions.invoke(
-        "create-admin",
-        {
-          body: {
-            email: trimmedEmail,
-            redirectTo: "https://rafiq.org.in/set-password",
-          },
-          ...(accessToken
-            ? { headers: { Authorization: `Bearer ${accessToken}` } }
-            : {}),
+      const { data, error: fnError } = await supabaseClient.functions.invoke("create-admin", {
+        body: {
+          email: trimmedEmail,
+          redirectTo: "https://rafiq.org.in/set-password",
         },
-      );
+        ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+      });
 
       if (fnError || data?.error) {
         let detailedMessage = data?.error || fnError?.message || "";
@@ -384,10 +351,7 @@ function RafeeqDashboardPage() {
     } catch (err) {
       setAdminStatus({
         type: "error",
-        message:
-          err instanceof Error
-            ? err.message
-            : t("Failed to send Admin invite email."),
+        message: err instanceof Error ? err.message : t("Failed to send Admin invite email."),
       });
     } finally {
       setCreatingAdmin(false);
@@ -399,9 +363,7 @@ function RafeeqDashboardPage() {
       return;
     }
 
-    const confirmed = window.confirm(
-      `${t("Are you sure you want to permanently remove Admin ")}${account.email}?`,
-    );
+    const confirmed = window.confirm(`${t("Are you sure you want to permanently remove Admin ")}${account.email}?`);
     if (!confirmed) return;
 
     setAdminListStatus(null);
@@ -419,6 +381,10 @@ function RafeeqDashboardPage() {
             : {}),
         },
       );
+      const { data, error: fnError } = await supabaseClient.functions.invoke("create-admin", {
+        body: { action: "delete", user_id: account.user_id },
+        ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+      });
 
       if (fnError || data?.error) {
         let detailedMessage = data?.error || fnError?.message || "";
@@ -440,9 +406,7 @@ function RafeeqDashboardPage() {
         return;
       }
 
-      setPortalAdmins((prev) =>
-        prev.filter((item) => item.user_id !== account.user_id),
-      );
+      setPortalAdmins((prev) => prev.filter((item) => item.user_id !== account.user_id));
       setAdminListStatus({
         type: "success",
         message: `${t("Removed Admin account: ")}${account.email}`,
@@ -450,10 +414,7 @@ function RafeeqDashboardPage() {
     } catch (err) {
       setAdminListStatus({
         type: "error",
-        message:
-          err instanceof Error
-            ? err.message
-            : t("Failed to remove Admin account."),
+        message: err instanceof Error ? err.message : t("Failed to remove Admin account."),
       });
     } finally {
       setDeletingAdminId(null);
@@ -477,9 +438,7 @@ function RafeeqDashboardPage() {
       return;
     }
     if (currentPassword === newPassword) {
-      setPasswordError(
-        t("New password must be different from your current password."),
-      );
+      setPasswordError(t("New password must be different from your current password."));
       return;
     }
     if (!memberEmail) {
@@ -489,16 +448,13 @@ function RafeeqDashboardPage() {
 
     setUpdatingPassword(true);
     try {
-      const { data: signInData, error: verifyErr } =
-        await supabaseClient.auth.signInWithPassword({
-          email: memberEmail,
-          password: currentPassword,
-        });
+      const { data: signInData, error: verifyErr } = await supabaseClient.auth.signInWithPassword({
+        email: memberEmail,
+        password: currentPassword,
+      });
 
       if (verifyErr || !signInData.session) {
-        setPasswordError(
-          t(verifyErr?.message || "Current password is incorrect."),
-        );
+        setPasswordError(t(verifyErr?.message || "Current password is incorrect."));
         return;
       }
 
@@ -518,9 +474,7 @@ function RafeeqDashboardPage() {
       await supabaseClient.auth.signOut({ scope: "global" });
       void navigate({ to: "/login", replace: true });
     } catch (err) {
-      setPasswordError(
-        err instanceof Error ? t(err.message) : t("Failed to update password."),
-      );
+      setPasswordError(err instanceof Error ? t(err.message) : t("Failed to update password."));
     } finally {
       setUpdatingPassword(false);
     }
@@ -544,10 +498,7 @@ function RafeeqDashboardPage() {
   }, [rows]);
 
   const hasActiveFilters =
-    searchQuery.trim() !== "" ||
-    stateFilter !== "ALL" ||
-    professionFilter !== "ALL" ||
-    memberFilter !== "ALL";
+    searchQuery.trim() !== "" || stateFilter !== "ALL" || professionFilter !== "ALL" || memberFilter !== "ALL";
 
   function handleResetFilters() {
     setSearchQuery("");
@@ -560,11 +511,9 @@ function RafeeqDashboardPage() {
     const q = searchQuery.trim().toLowerCase();
     return rows.filter((r) => {
       if (stateFilter !== "ALL" && r.state !== stateFilter) return false;
-      if (professionFilter !== "ALL" && (r.profession ?? "") !== professionFilter)
-        return false;
+      if (professionFilter !== "ALL" && (r.profession ?? "") !== professionFilter) return false;
       if (memberFilter === "EXISTING" && !r.is_existing_juh_member) return false;
-      if (memberFilter === "NON_EXISTING" && r.is_existing_juh_member)
-        return false;
+      if (memberFilter === "NON_EXISTING" && r.is_existing_juh_member) return false;
 
       if (!q) return true;
       return (
@@ -587,9 +536,7 @@ function RafeeqDashboardPage() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      setLogoUploadError(
-        t("Please select a valid image file (PNG, JPG, SVG, or WebP)."),
-      );
+      setLogoUploadError(t("Please select a valid image file (PNG, JPG, SVG, or WebP)."));
       return;
     }
 
@@ -702,12 +649,8 @@ function RafeeqDashboardPage() {
     );
   }
 
-  const stateCount = new Set(
-    rows.filter((r) => !UNION_TERRITORIES.has(r.state)).map((r) => r.state),
-  ).size;
-  const utCount = new Set(
-    rows.filter((r) => UNION_TERRITORIES.has(r.state)).map((r) => r.state),
-  ).size;
+  const stateCount = new Set(rows.filter((r) => !UNION_TERRITORIES.has(r.state)).map((r) => r.state)).size;
+  const utCount = new Set(rows.filter((r) => UNION_TERRITORIES.has(r.state)).map((r) => r.state)).size;
   const juhMemberCount = rows.filter((r) => r.is_existing_juh_member).length;
   const nonMemberCount = rows.filter((r) => !r.is_existing_juh_member).length;
 
@@ -749,9 +692,7 @@ function RafeeqDashboardPage() {
     },
   ];
 
-  const visibleNavItems = navItems.filter(
-    (item) => !item.superAdminOnly || userRole === "super_admin",
-  );
+  const visibleNavItems = navItems.filter((item) => !item.superAdminOnly || userRole === "super_admin");
 
   function selectSection(section: DashboardSection) {
     setActiveSection(section);
@@ -786,9 +727,7 @@ function RafeeqDashboardPage() {
               {settings.officialWebsiteLabel}
             </a>
           </div>
-          <span className="text-[#FFB067] font-semibold">
-            {t("Member Administration Portal")}
-          </span>
+          <span className="text-[#FFB067] font-semibold">{t("Member Administration Portal")}</span>
         </div>
       </div>
 
@@ -803,13 +742,7 @@ function RafeeqDashboardPage() {
             label: item.label,
             ...(item.badge !== undefined ? { badge: item.badge } : {}),
             active: isActive,
-            icon: (
-              <Icon
-                className={`size-4 shrink-0 ${
-                  isActive ? "text-[#FFB067]" : "text-[#197A22]"
-                }`}
-              />
-            ),
+            icon: <Icon className={`size-4 shrink-0 ${isActive ? "text-[#FFB067]" : "text-[#197A22]"}`} />,
             onClick: () => selectSection(item.id),
           };
         })}
@@ -850,10 +783,7 @@ function RafeeqDashboardPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
               {t("National Volunteer Coordination")}
             </p>
-            <h1
-              className="mt-1 text-2xl sm:text-3xl font-bold"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
               {t("Rafiq Volunteer Directory & Settings")}
             </h1>
           </div>
@@ -881,14 +811,9 @@ function RafeeqDashboardPage() {
           <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20">
             <div className="overflow-hidden rounded-2xl border border-[#197A22]/20 bg-white shadow-xs">
               <div className="border-b border-slate-200 bg-[#D8F0DB]/45 px-4 py-3.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#14651C]">
-                  {t("Dashboard Navigation")}
-                </p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#14651C]">{t("Dashboard Navigation")}</p>
               </div>
-              <nav
-                aria-label={t("Dashboard Sections")}
-                className="flex flex-col gap-1.5 p-2.5"
-              >
+              <nav aria-label={t("Dashboard Sections")} className="flex flex-col gap-1.5 p-2.5">
                 {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeSection === item.id;
@@ -904,19 +829,13 @@ function RafeeqDashboardPage() {
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
-                        <Icon
-                          className={`size-4 shrink-0 ${
-                            isActive ? "text-[#FFB067]" : "text-[#197A22]"
-                          }`}
-                        />
+                        <Icon className={`size-4 shrink-0 ${isActive ? "text-[#FFB067]" : "text-[#197A22]"}`} />
                         <span>{item.label}</span>
                       </span>
                       {item.badge !== undefined && (
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                            isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-slate-100 text-slate-700"
+                            isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {item.badge}
@@ -959,9 +878,7 @@ function RafeeqDashboardPage() {
                     <h2 className="text-base sm:text-lg font-bold text-slate-900">
                       {t("Registered Volunteers")} ({rows.length})
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      {t("Filter and export registered volunteer records.")}
-                    </p>
+                    <p className="text-xs text-slate-500">{t("Filter and export registered volunteer records.")}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
@@ -971,9 +888,7 @@ function RafeeqDashboardPage() {
                       disabled={loading}
                       className="h-9 px-3 text-xs sm:text-sm border-slate-300 bg-white hover:bg-[#E3F3E5] hover:text-[#115E19] rounded-lg"
                     >
-                      <RefreshCw
-                        className={`mr-1.5 size-4 ${loading ? "animate-spin" : ""}`}
-                      />
+                      <RefreshCw className={`mr-1.5 size-4 ${loading ? "animate-spin" : ""}`} />
                       {t("Refresh")}
                     </Button>
                     <Button
@@ -999,23 +914,17 @@ function RafeeqDashboardPage() {
                         <Users className="size-3.5" />
                       </span>
                     </div>
-                    <p className="mt-2 text-2xl font-bold text-[#197A22]">
-                      {rows.length}
-                    </p>
+                    <p className="mt-2 text-2xl font-bold text-[#197A22]">{rows.length}</p>
                   </div>
 
                   <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#238E2C] bg-white p-3.5 shadow-xs sm:p-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        {t("States")}
-                      </p>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{t("States")}</p>
                       <span className="flex size-7 items-center justify-center rounded-lg bg-[#D8F0DB] text-[#14651C]">
                         <MapPin className="size-3.5" />
                       </span>
                     </div>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">
-                      {stateCount}
-                    </p>
+                    <p className="mt-2 text-2xl font-bold text-slate-900">{stateCount}</p>
                   </div>
 
                   <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#F57C1F] bg-white p-3.5 shadow-xs sm:p-4">
@@ -1027,9 +936,7 @@ function RafeeqDashboardPage() {
                         <Globe className="size-3.5" />
                       </span>
                     </div>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">
-                      {utCount}
-                    </p>
+                    <p className="mt-2 text-2xl font-bold text-slate-900">{utCount}</p>
                   </div>
 
                   <div className="rounded-xl border border-[#197A22]/20 border-t-4 border-t-[#197A22] bg-white p-3.5 shadow-xs sm:p-4">
@@ -1041,9 +948,7 @@ function RafeeqDashboardPage() {
                         <UserCheck className="size-3.5" />
                       </span>
                     </div>
-                    <p className="mt-2 text-2xl font-bold text-[#197A22]">
-                      {juhMemberCount}
-                    </p>
+                    <p className="mt-2 text-2xl font-bold text-[#197A22]">{juhMemberCount}</p>
                   </div>
 
                   <div className="rounded-xl border border-slate-200/90 border-t-4 border-t-slate-400 bg-white p-3.5 shadow-xs sm:p-4">
@@ -1055,9 +960,7 @@ function RafeeqDashboardPage() {
                         <ShieldCheck className="size-3.5" />
                       </span>
                     </div>
-                    <p className="mt-2 text-2xl font-bold text-slate-900">
-                      {nonMemberCount}
-                    </p>
+                    <p className="mt-2 text-2xl font-bold text-slate-900">{nonMemberCount}</p>
                   </div>
                 </div>
 
@@ -1067,9 +970,7 @@ function RafeeqDashboardPage() {
                     <div className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                       <Input
-                        placeholder={t(
-                          "Search by name, phone, WhatsApp, city, pincode, mosque, or profession...",
-                        )}
+                        placeholder={t("Search by name, phone, WhatsApp, city, pincode, mosque, or profession...")}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className={`h-10 rounded-lg pl-9 text-sm ${hasActiveFilters ? "pr-28" : ""}`}
@@ -1122,11 +1023,7 @@ function RafeeqDashboardPage() {
                     <select
                       aria-label={t("Filter by Membership Status")}
                       value={memberFilter}
-                      onChange={(e) =>
-                        setMemberFilter(
-                          e.target.value as "ALL" | "EXISTING" | "NON_EXISTING",
-                        )
-                      }
+                      onChange={(e) => setMemberFilter(e.target.value as "ALL" | "EXISTING" | "NON_EXISTING")}
                       className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-slate-800"
                     >
                       <option value="ALL">
@@ -1156,9 +1053,7 @@ function RafeeqDashboardPage() {
                         </div>
                       ) : filteredRows.length === 0 ? (
                         <div className="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">
-                          {t(
-                            "No volunteer registrations match your current filters.",
-                          )}
+                          {t("No volunteer registrations match your current filters.")}
                         </div>
                       ) : (
                         filteredRows.map((row) => {
@@ -1170,31 +1065,21 @@ function RafeeqDashboardPage() {
                             >
                               <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <h2 className="break-words font-bold text-slate-900">
-                                    {row.full_name}
-                                  </h2>
+                                  <h2 className="break-words font-bold text-slate-900">{row.full_name}</h2>
                                   <p className="mt-1 text-xs text-slate-500">
                                     {t("Registered: ")}
-                                    {new Date(
-                                      row.created_at,
-                                    ).toLocaleDateString()}
+                                    {new Date(row.created_at).toLocaleDateString()}
                                   </p>
                                 </div>
                                 <Badge
-                                  variant={
-                                    row.is_existing_juh_member
-                                      ? "default"
-                                      : "secondary"
-                                  }
+                                  variant={row.is_existing_juh_member ? "default" : "secondary"}
                                   className={`max-w-full whitespace-normal text-xs font-semibold ${
                                     row.is_existing_juh_member
                                       ? "bg-[#197A22] text-white"
                                       : "bg-slate-100 text-slate-800"
                                   }`}
                                 >
-                                  {row.is_existing_juh_member
-                                    ? t("Existing JUH Member")
-                                    : t("Non-Existing Member")}
+                                  {row.is_existing_juh_member ? t("Existing JUH Member") : t("Non-Existing Member")}
                                 </Badge>
                               </div>
 
@@ -1213,12 +1098,8 @@ function RafeeqDashboardPage() {
                                     rel="noreferrer"
                                     className="flex items-center gap-2 text-sm font-medium text-[#14651C] hover:underline"
                                   >
-                                    <span className="w-4 shrink-0 text-center text-xs font-bold">
-                                      WA
-                                    </span>
-                                    <span className="break-all">
-                                      {row.whatsapp_phone}
-                                    </span>
+                                    <span className="w-4 shrink-0 text-center text-xs font-bold">WA</span>
+                                    <span className="break-all">{row.whatsapp_phone}</span>
                                   </a>
                                 )}
                                 {row.email && (
@@ -1235,9 +1116,7 @@ function RafeeqDashboardPage() {
                                     {t("Locality")}
                                   </p>
                                   <p className="mt-0.5 break-words text-slate-800">
-                                    {[row.street_name, row.area_name]
-                                      .filter(Boolean)
-                                      .join(", ") || "—"}
+                                    {[row.street_name, row.area_name].filter(Boolean).join(", ") || "—"}
                                   </p>
                                 </div>
                                 <div>
@@ -1276,9 +1155,7 @@ function RafeeqDashboardPage() {
                                   </p>
                                   <p className="mt-0.5 flex items-start gap-1.5 text-slate-600">
                                     <GraduationCap className="mt-0.5 size-4 shrink-0 text-slate-400" />
-                                    {row.qualification
-                                      ? t(row.qualification)
-                                      : "—"}
+                                    {row.qualification ? t(row.qualification) : "—"}
                                   </p>
                                 </div>
                               </div>
@@ -1288,23 +1165,14 @@ function RafeeqDashboardPage() {
                                   variant="outline"
                                   className="w-fit whitespace-normal border-[#197A22]/25 bg-[#D8F0DB]/60 text-xs text-[#14651C]"
                                 >
-                                  {t("Willing to Contribute Time")}:{" "}
-                                  {t(
-                                    row.willing_to_contribute_time
-                                      ? "Yes"
-                                      : "No",
-                                  )}
+                                  {t("Willing to Contribute Time")}: {t(row.willing_to_contribute_time ? "Yes" : "No")}
                                 </Badge>
                                 <Badge
                                   variant="outline"
                                   className="w-fit whitespace-normal border-[#F57C1F]/30 bg-[#FFF3E8] text-xs text-[#E06B12]"
                                 >
                                   {t("Willing to Contribute Financially")}:{" "}
-                                  {t(
-                                    row.willing_to_contribute_financially
-                                      ? "Yes"
-                                      : "No",
-                                  )}
+                                  {t(row.willing_to_contribute_financially ? "Yes" : "No")}
                                 </Badge>
                               </div>
                             </article>
@@ -1319,62 +1187,35 @@ function RafeeqDashboardPage() {
                           <thead className="border-b border-[#197A22]/20 bg-[#D8F0DB]/55 text-xs font-bold uppercase tracking-wider text-[#14651C]">
                             <tr>
                               <th className="px-4 py-3">{t("Volunteer")}</th>
-                              <th className="px-4 py-3">
-                                {t("Contact & WhatsApp")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Location & Region")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Nearest Mosque")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Profession & Education")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Membership Status")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Willing to Contribute Time")}
-                              </th>
-                              <th className="px-4 py-3">
-                                {t("Willing to Contribute Financially")}
-                              </th>
+                              <th className="px-4 py-3">{t("Contact & WhatsApp")}</th>
+                              <th className="px-4 py-3">{t("Location & Region")}</th>
+                              <th className="px-4 py-3">{t("Nearest Mosque")}</th>
+                              <th className="px-4 py-3">{t("Profession & Education")}</th>
+                              <th className="px-4 py-3">{t("Membership Status")}</th>
+                              <th className="px-4 py-3">{t("Willing to Contribute Time")}</th>
+                              <th className="px-4 py-3">{t("Willing to Contribute Financially")}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-200 text-sm">
                             {loading ? (
                               <tr>
-                                <td
-                                  colSpan={8}
-                                  className="px-4 py-10 text-center text-sm text-slate-500"
-                                >
+                                <td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-500">
                                   {t("Loading volunteer registrations...")}
                                 </td>
                               </tr>
                             ) : filteredRows.length === 0 ? (
                               <tr>
-                                <td
-                                  colSpan={8}
-                                  className="px-4 py-10 text-center text-sm text-slate-500"
-                                >
-                                  {t(
-                                    "No volunteer registrations match your current filters.",
-                                  )}
+                                <td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-500">
+                                  {t("No volunteer registrations match your current filters.")}
                                 </td>
                               </tr>
                             ) : (
                               filteredRows.map((row) => {
                                 const isUt = UNION_TERRITORIES.has(row.state);
                                 return (
-                                  <tr
-                                    key={row.id}
-                                    className="transition-colors hover:bg-[#D8F0DB]/30"
-                                  >
+                                  <tr key={row.id} className="transition-colors hover:bg-[#D8F0DB]/30">
                                     <td className="px-4 py-3.5 align-top">
-                                      <p className="font-bold text-slate-900">
-                                        {row.full_name}
-                                      </p>
+                                      <p className="font-bold text-slate-900">{row.full_name}</p>
                                       {row.email && (
                                         <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-600 break-all">
                                           <Mail className="size-3.5 shrink-0 text-slate-400" />
@@ -1406,9 +1247,7 @@ function RafeeqDashboardPage() {
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         <span className="font-semibold text-slate-900">
                                           {row.city}, {t(row.state)}
-                                          {row.pincode
-                                            ? ` - ${row.pincode}`
-                                            : ""}
+                                          {row.pincode ? ` - ${row.pincode}` : ""}
                                         </span>
                                         <Badge
                                           variant="outline"
@@ -1419,9 +1258,7 @@ function RafeeqDashboardPage() {
                                       </div>
                                       {(row.area_name || row.street_name) && (
                                         <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                                          {[row.street_name, row.area_name]
-                                            .filter(Boolean)
-                                            .join(", ")}
+                                          {[row.street_name, row.area_name].filter(Boolean).join(", ")}
                                         </p>
                                       )}
                                     </td>
@@ -1435,27 +1272,17 @@ function RafeeqDashboardPage() {
 
                                     <td className="px-4 py-3.5 align-top space-y-1">
                                       <p className="font-semibold text-slate-900">
-                                        {row.profession
-                                          ? t(row.profession)
-                                          : "—"}
+                                        {row.profession ? t(row.profession) : "—"}
                                       </p>
                                       <p className="inline-flex items-start gap-1.5 text-xs sm:text-sm text-slate-600">
                                         <GraduationCap className="size-3.5 shrink-0 mt-1 text-slate-400" />
-                                        <span>
-                                          {row.qualification
-                                            ? t(row.qualification)
-                                            : "—"}
-                                        </span>
+                                        <span>{row.qualification ? t(row.qualification) : "—"}</span>
                                       </p>
                                     </td>
 
                                     <td className="px-4 py-3.5 align-top whitespace-nowrap">
                                       <Badge
-                                        variant={
-                                          row.is_existing_juh_member
-                                            ? "default"
-                                            : "secondary"
-                                        }
+                                        variant={row.is_existing_juh_member ? "default" : "secondary"}
                                         className={`text-xs px-2.5 py-0.5 font-semibold ${
                                           row.is_existing_juh_member
                                             ? "bg-[#197A22] text-white"
@@ -1469,17 +1296,11 @@ function RafeeqDashboardPage() {
                                     </td>
 
                                     <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                      {t(
-                                        row.willing_to_contribute_time
-                                          ? "Yes"
-                                          : "No",
-                                      )}
+                                      {t(row.willing_to_contribute_time ? "Yes" : "No")}
                                     </td>
 
                                     <td className="px-4 py-3.5 align-top whitespace-nowrap">
-                                      {row.willing_to_contribute_financially
-                                        ? t("Yes")
-                                        : t("No")}
+                                      {row.willing_to_contribute_financially ? t("Yes") : t("No")}
                                     </td>
                                   </tr>
                                 );
@@ -1500,10 +1321,7 @@ function RafeeqDashboardPage() {
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFB067]">
                     {t("Portal Customization")}
                   </p>
-                  <h2
-                    className="mt-1 text-xl sm:text-2xl font-bold"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
+                  <h2 className="mt-1 text-xl sm:text-2xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
                     {t("Logo, Header & Footer Settings")}
                   </h2>
                   <p className="mt-1 text-sm text-[#F1F8EF]">
@@ -1513,10 +1331,7 @@ function RafeeqDashboardPage() {
                   </p>
                 </div>
 
-                <form
-                  onSubmit={handleSaveSettings}
-                  className="space-y-5 p-5 sm:p-6 text-sm"
-                >
+                <form onSubmit={handleSaveSettings} className="space-y-5 p-5 sm:p-6 text-sm">
                   <div className="rounded-xl border border-[#197A22]/20 bg-[#D8F0DB]/35 p-4">
                     <Label className="text-sm font-bold text-slate-900">
                       {t("Institutional Logo (Upload from Computer)")}
@@ -1525,10 +1340,7 @@ function RafeeqDashboardPage() {
                       {draftSettings.logoUrl ? (
                         <div className="flex size-14 shrink-0 items-center justify-center">
                           <img
-                            src={
-                              draftSettings.logoUrl ||
-                              DEFAULT_SITE_SETTINGS.logoUrl
-                            }
+                            src={draftSettings.logoUrl || DEFAULT_SITE_SETTINGS.logoUrl}
                             alt={t("Logo preview")}
                             className="h-full w-full object-contain"
                           />
@@ -1578,24 +1390,15 @@ function RafeeqDashboardPage() {
                             </Button>
                           )}
                         </div>
-                        <p className="text-xs text-slate-600">
-                          {t("Supports PNG, JPG, SVG, or WebP up to 1.5 MB.")}
-                        </p>
-                        {logoUploadError && (
-                          <p className="text-xs text-destructive">
-                            {t(logoUploadError)}
-                          </p>
-                        )}
+                        <p className="text-xs text-slate-600">{t("Supports PNG, JPG, SVG, or WebP up to 1.5 MB.")}</p>
+                        {logoUploadError && <p className="text-xs text-destructive">{t(logoUploadError)}</p>}
                       </div>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="orgSubtitle"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="orgSubtitle" className="text-sm font-semibold">
                         {t("Organization Name")}
                       </Label>
                       <Input
@@ -1612,10 +1415,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="portalTitle"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="portalTitle" className="text-sm font-semibold">
                         {t("Portal Main Title")}
                       </Label>
                       <Input
@@ -1632,10 +1432,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="portalTagline"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="portalTagline" className="text-sm font-semibold">
                         {t("Portal Subtitle / Tagline")}
                       </Label>
                       <Input
@@ -1652,10 +1449,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="officialWebsite"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="officialWebsite" className="text-sm font-semibold">
                         {t("Official Website URL")}
                       </Label>
                       <Input
@@ -1673,10 +1467,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5 sm:col-span-2">
-                      <Label
-                        htmlFor="address"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="address" className="text-sm font-semibold">
                         {t("Office Location & Address (Top Bar & Footer)")}
                       </Label>
                       <Input
@@ -1693,10 +1484,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="contactPhone"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="contactPhone" className="text-sm font-semibold">
                         {t("Official Contact Phone")}
                       </Label>
                       <Input
@@ -1715,10 +1503,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label
-                        htmlFor="contactEmail"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="contactEmail" className="text-sm font-semibold">
                         {t("Official Contact Email")}
                       </Label>
                       <Input
@@ -1737,10 +1522,7 @@ function RafeeqDashboardPage() {
                     </div>
 
                     <div className="space-y-1.5 sm:col-span-2">
-                      <Label
-                        htmlFor="footerAbout"
-                        className="text-sm font-semibold"
-                      >
+                      <Label htmlFor="footerAbout" className="text-sm font-semibold">
                         {t("Footer About Description")}
                       </Label>
                       <textarea
@@ -1805,16 +1587,9 @@ function RafeeqDashboardPage() {
                   </p>
                 </div>
 
-                <form
-                  onSubmit={handleAddAdmin}
-                  className="space-y-4 p-5 sm:p-6 text-sm"
-                  noValidate
-                >
+                <form onSubmit={handleAddAdmin} className="space-y-4 p-5 sm:p-6 text-sm" noValidate>
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="newAdminEmail"
-                      className="text-sm font-semibold"
-                    >
+                    <Label htmlFor="newAdminEmail" className="text-sm font-semibold">
                       {t("Admin Email Address")}
                     </Label>
                     <Input
@@ -1828,17 +1603,12 @@ function RafeeqDashboardPage() {
                     {newAdminEmail.trim().length > 0 && (
                       <p
                         className={`text-xs font-medium ${
-                          emailValidation.valid
-                            ? "text-[#14651C]"
-                            : "text-destructive"
+                          emailValidation.valid ? "text-[#14651C]" : "text-destructive"
                         }`}
                       >
                         {emailValidation.valid
                           ? t("Valid email format verified.")
-                          : t(
-                              emailValidation.reason ||
-                                "Invalid email address.",
-                            )}
+                          : t(emailValidation.reason || "Invalid email address.")}
                       </p>
                     )}
                   </div>
@@ -1860,9 +1630,7 @@ function RafeeqDashboardPage() {
                     disabled={creatingAdmin}
                     className="h-10 px-5 text-sm bg-[#F57C1F] hover:bg-[#E06B12] text-white font-bold w-full justify-center"
                   >
-                    {creatingAdmin
-                      ? t("Sending invite link...")
-                      : t("Send Admin Invite Link")}
+                    {creatingAdmin ? t("Sending invite link...") : t("Send Admin Invite Link")}
                   </Button>
                 </form>
               </div>
@@ -1877,8 +1645,7 @@ function RafeeqDashboardPage() {
                     </p>
                     <h2 className="mt-1 text-xl sm:text-2xl font-bold flex items-center gap-2">
                       <Shield className="size-5 text-[#FFB067]" />
-                      {t("Authorized Super Admins & Admins")} (
-                      {portalAdmins.length})
+                      {t("Authorized Super Admins & Admins")} ({portalAdmins.length})
                     </h2>
                   </div>
                   <Button
@@ -1888,11 +1655,7 @@ function RafeeqDashboardPage() {
                     disabled={loadingAdmins}
                     className="h-9 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                   >
-                    <RefreshCw
-                      className={`mr-1.5 size-4 ${
-                        loadingAdmins ? "animate-spin" : ""
-                      }`}
-                    />
+                    <RefreshCw className={`mr-1.5 size-4 ${loadingAdmins ? "animate-spin" : ""}`} />
                     {t("Refresh")}
                   </Button>
                 </div>
@@ -1911,13 +1674,9 @@ function RafeeqDashboardPage() {
                   )}
 
                   {loadingAdmins ? (
-                    <p className="py-8 text-center text-sm text-slate-500">
-                      {t("Loading authorized accounts...")}
-                    </p>
+                    <p className="py-8 text-center text-sm text-slate-500">{t("Loading authorized accounts...")}</p>
                   ) : portalAdmins.length === 0 ? (
-                    <p className="py-8 text-center text-sm text-slate-500">
-                      {t("No authorized accounts found.")}
-                    </p>
+                    <p className="py-8 text-center text-sm text-slate-500">{t("No authorized accounts found.")}</p>
                   ) : (
                     <div className="overflow-x-auto rounded-xl border border-slate-200">
                       <table className="w-full border-collapse text-left text-sm">
@@ -1926,20 +1685,13 @@ function RafeeqDashboardPage() {
                             <th className="px-4 py-3">{t("Email Address")}</th>
                             <th className="px-4 py-3">{t("Role")}</th>
                             <th className="px-4 py-3">{t("Added On")}</th>
-                            <th className="px-4 py-3 text-right">
-                              {t("Actions")}
-                            </th>
+                            <th className="px-4 py-3 text-right">{t("Actions")}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
                           {portalAdmins.map((account) => (
-                            <tr
-                              key={account.user_id}
-                              className="hover:bg-[#D8F0DB]/25"
-                            >
-                              <td className="px-4 py-3 font-medium text-slate-900">
-                                {account.email}
-                              </td>
+                            <tr key={account.user_id} className="hover:bg-[#D8F0DB]/25">
+                              <td className="px-4 py-3 font-medium text-slate-900">{account.email}</td>
                               <td className="px-4 py-3">
                                 <Badge
                                   variant="outline"
@@ -1949,17 +1701,11 @@ function RafeeqDashboardPage() {
                                       : "border-[#197A22]/30 bg-[#D8F0DB] text-[#14651C] font-semibold"
                                   }
                                 >
-                                  {account.role === "super_admin"
-                                    ? "Super Admin"
-                                    : "Admin"}
+                                  {account.role === "super_admin" ? "Super Admin" : "Admin"}
                                 </Badge>
                               </td>
                               <td className="px-4 py-3 text-xs text-slate-500">
-                                {account.created_at
-                                  ? new Date(
-                                      account.created_at,
-                                    ).toLocaleDateString()
-                                  : "—"}
+                                {account.created_at ? new Date(account.created_at).toLocaleDateString() : "—"}
                               </td>
                               <td className="px-4 py-3 text-right">
                                 {account.role === "admin" ? (
@@ -1972,14 +1718,10 @@ function RafeeqDashboardPage() {
                                     className="h-8 px-3 text-xs font-semibold"
                                   >
                                     <Trash2 className="mr-1.5 size-3.5" />
-                                    {deletingAdminId === account.user_id
-                                      ? t("Deleting...")
-                                      : t("Delete Admin")}
+                                    {deletingAdminId === account.user_id ? t("Deleting...") : t("Delete Admin")}
                                   </Button>
                                 ) : (
-                                  <span className="text-xs font-semibold text-slate-400">
-                                    {t("Protected")}
-                                  </span>
+                                  <span className="text-xs font-semibold text-slate-400">{t("Protected")}</span>
                                 )}
                               </td>
                             </tr>
@@ -1999,9 +1741,7 @@ function RafeeqDashboardPage() {
                     <KeyRound className="size-5 text-[#F57C1F]" />
                     {t("Change Password")}
                   </h2>
-                  <p className="mt-1 text-xs text-[#FFB067] break-all">
-                    {memberEmail}
-                  </p>
+                  <p className="mt-1 text-xs text-[#FFB067] break-all">{memberEmail}</p>
                   <p className="mt-1 text-xs sm:text-sm text-[#E2F2DE]">
                     {t(
                       "Updating your password will sign you out immediately and require you to log in again with the new credentials.",
@@ -2009,15 +1749,9 @@ function RafeeqDashboardPage() {
                   </p>
                 </div>
 
-                <form
-                  onSubmit={handleChangePassword}
-                  className="space-y-4 p-5 sm:p-6 text-sm"
-                >
+                <form onSubmit={handleChangePassword} className="space-y-4 p-5 sm:p-6 text-sm">
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="currentPassword"
-                      className="text-sm font-semibold"
-                    >
+                    <Label htmlFor="currentPassword" className="text-sm font-semibold">
                       {t("Current Password")}
                     </Label>
                     <Input
@@ -2031,10 +1765,7 @@ function RafeeqDashboardPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="newPassword"
-                      className="text-sm font-semibold"
-                    >
+                    <Label htmlFor="newPassword" className="text-sm font-semibold">
                       {t("New Password")}
                     </Label>
                     <Input
@@ -2048,10 +1779,7 @@ function RafeeqDashboardPage() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="confirmPassword"
-                      className="text-sm font-semibold"
-                    >
+                    <Label htmlFor="confirmPassword" className="text-sm font-semibold">
                       {t("Confirm New Password")}
                     </Label>
                     <Input
@@ -2066,9 +1794,7 @@ function RafeeqDashboardPage() {
                   </div>
 
                   {passwordError && (
-                    <p className="text-xs sm:text-sm font-medium text-destructive">
-                      {t(passwordError)}
-                    </p>
+                    <p className="text-xs sm:text-sm font-medium text-destructive">{t(passwordError)}</p>
                   )}
 
                   <Button
@@ -2076,9 +1802,7 @@ function RafeeqDashboardPage() {
                     disabled={updatingPassword}
                     className="h-10 px-5 text-sm bg-[#197A22] hover:bg-[#115E19] text-white font-semibold w-full justify-center"
                   >
-                    {updatingPassword
-                      ? t("Updating...")
-                      : t("Update Password & Re-Login")}
+                    {updatingPassword ? t("Updating...") : t("Update Password & Re-Login")}
                   </Button>
                 </form>
               </div>
@@ -2091,25 +1815,18 @@ function RafeeqDashboardPage() {
       <footer className="mt-auto bg-[#0E5215] text-[#F1F8EF] border-t border-[#197A22]">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 sm:px-6 lg:px-8">
           <p>
-            © {new Date().getFullYear()} {t(settings.orgSubtitle)} —{" "}
-            {t(settings.portalTitle)}
+            © {new Date().getFullYear()} {t(settings.orgSubtitle)} — {t(settings.portalTitle)}
             {t(" All rights reserved.")}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>{t(settings.address)}</span>
             {settings.contactPhone && (
-              <a
-                href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
-                className="text-[#FFB067] hover:underline"
-              >
+              <a href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`} className="text-[#FFB067] hover:underline">
                 {settings.contactPhone}
               </a>
             )}
             {settings.contactEmail && (
-              <a
-                href={`mailto:${settings.contactEmail}`}
-                className="text-[#FFB067] hover:underline"
-              >
+              <a href={`mailto:${settings.contactEmail}`} className="text-[#FFB067] hover:underline">
                 {settings.contactEmail}
               </a>
             )}
