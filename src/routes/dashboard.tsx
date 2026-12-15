@@ -411,9 +411,9 @@ function RafeeqDashboardPage() {
       const accessToken = sessionData.session?.access_token;
 
       const { data, error: fnError } = await supabaseClient.functions.invoke(
-        "delete-admin",
+        "create-admin",
         {
-          body: { user_id: account.user_id },
+          body: { action: "delete", user_id: account.user_id },
           ...(accessToken
             ? { headers: { Authorization: `Bearer ${accessToken}` } }
             : {}),

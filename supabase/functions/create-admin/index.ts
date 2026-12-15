@@ -106,12 +106,71 @@ Deno.serve(async (req) => {
 
     if (roleError || callerRole?.role !== "super_admin") {
       return jsonResponse(
-        { error: "Forbidden: Only the Super Admin can invite Admin users." },
+        { error: "Forbidden: Only the Super Admin can manage Admin users." },
         403,
       );
     }
 
     const body = await req.json();
+    const action = String(body?.action ?? "invite").trim();
+
+    // --- DELETE ADMIN ACTION (Super Admin protected) ---
+    if (action === "delete") {
+      const targetUserId = String(body?.user_id ?? "").trim();
+      if (!targetUserId) {
+        return jsonResponse({ error: "Target user ID is required." }, 400);
+      }
+      if (targetUserId === caller.id) {
+        return jsonResponse(
+          { error: "Super Admin account cannot be deleted." },
+          403,
+        );
+      }
+
+      const { data: targetRole, error: targetRoleErr } = await adminClient
+        .from("portal_roles")
+        .select("user_id, email, role")
+        .eq("user_id", targetUserId)
+        .maybeSingle();
+
+      if (targetRoleErr || !targetRole) {
+        return jsonResponse({ error: "Target Admin account not found." }, 404);
+      }
+      if (targetRole.role === "super_admin") {
+        return jsonResponse(
+          { error: "Forbidden: Super Admin accounts are protected." },
+          403,
+        );
+      }
+
+      const { error: deleteRoleError } = await adminClient
+        .from("portal_roles")
+        .delete()
+        .eq("user_id", targetUserId)
+        .eq("role", "admin");
+
+      if (deleteRoleError) {
+        return jsonResponse({ error: deleteRoleError.message }, 400);
+      }
+
+      const { error: deleteAuthError } =
+        await adminClient.auth.admin.deleteUser(targetUserId);
+
+      if (deleteAuthError) {
+        return jsonResponse({ error: deleteAuthError.message }, 400);
+      }
+
+      return jsonResponse(
+        {
+          success: true,
+          deleted_user_id: targetUserId,
+          deleted_email: targetRole.email,
+        },
+        200,
+      );
+    }
+
+    // --- INVITE ADMIN ACTION ---
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
