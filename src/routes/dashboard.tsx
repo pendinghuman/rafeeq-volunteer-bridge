@@ -176,6 +176,11 @@ function RafeeqDashboardPage() {
     type: "success" | "error";
     message: string;
   } | null>(null);
+  const [deletingAdminId, setDeletingAdminId] = useState<string | null>(null);
+  const [adminListStatus, setAdminListStatus] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
   const [activeSection, setActiveSection] =
     useState<DashboardSection>("volunteers");
@@ -342,7 +347,7 @@ function RafeeqDashboardPage() {
         {
           body: {
             email: trimmedEmail,
-            redirectTo: `${window.location.origin}/set-password`,
+            redirectTo: "https://rafiq.org.in/set-password",
           },
           ...(accessToken
             ? { headers: { Authorization: `Bearer ${accessToken}` } }
@@ -389,7 +394,73 @@ function RafeeqDashboardPage() {
     }
   }
 
-async function handleChangePassword(e: React.FormEvent) {
+  async function handleDeleteAdmin(account: PortalAdminEntry) {
+    if (userRole !== "super_admin" || account.role === "super_admin") {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `${t("Are you sure you want to permanently remove Admin ")}${account.email}?`,
+    );
+    if (!confirmed) return;
+
+    setAdminListStatus(null);
+    setDeletingAdminId(account.user_id);
+    try {
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+
+      const { data, error: fnError } = await supabaseClient.functions.invoke(
+        "delete-admin",
+        {
+          body: { user_id: account.user_id },
+          ...(accessToken
+            ? { headers: { Authorization: `Bearer ${accessToken}` } }
+            : {}),
+        },
+      );
+
+      if (fnError || data?.error) {
+        let detailedMessage = data?.error || fnError?.message || "";
+        if (fnError && "context" in fnError && fnError.context) {
+          try {
+            const errJson = await (fnError.context as Response).json();
+            if (errJson?.error) {
+              detailedMessage = errJson.error;
+            }
+          } catch {
+            // Keep fallback message
+          }
+        }
+
+        setAdminListStatus({
+          type: "error",
+          message: detailedMessage || t("Failed to remove Admin account."),
+        });
+        return;
+      }
+
+      setPortalAdmins((prev) =>
+        prev.filter((item) => item.user_id !== account.user_id),
+      );
+      setAdminListStatus({
+        type: "success",
+        message: `${t("Removed Admin account: ")}${account.email}`,
+      });
+    } catch (err) {
+      setAdminListStatus({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : t("Failed to remove Admin account."),
+      });
+    } finally {
+      setDeletingAdminId(null);
+    }
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
     setPasswordError(null);
 
@@ -418,7 +489,6 @@ async function handleChangePassword(e: React.FormEvent) {
 
     setUpdatingPassword(true);
     try {
-      // 1. Verify current password and get fresh session
       const { data: signInData, error: verifyErr } =
         await supabaseClient.auth.signInWithPassword({
           email: memberEmail,
@@ -432,7 +502,6 @@ async function handleChangePassword(e: React.FormEvent) {
         return;
       }
 
-      // 2. Send both `password` and `current_password` to Supabase Auth
       const { error: updateErr } = await supabaseClient.auth.updateUser({
         password: newPassword,
         current_password: currentPassword,
@@ -687,6 +756,7 @@ async function handleChangePassword(e: React.FormEvent) {
   function selectSection(section: DashboardSection) {
     setActiveSection(section);
     if (section === "admin-list") {
+      setAdminListStatus(null);
       void fetchPortalAdmins();
     }
   }
@@ -696,7 +766,7 @@ async function handleChangePassword(e: React.FormEvent) {
       {/* Top Institutional Bar */}
       <div className="bg-[#0E5215] text-[#F1F8EF] text-xs sm:text-sm border-b border-[#197A22]/60">
         <InstitutionalUtilityMarquee
-          address={settings.address}
+          address={t(settings.address)}
           website={settings.officialWebsite}
           websiteLabel={settings.officialWebsiteLabel}
         />
@@ -704,7 +774,7 @@ async function handleChangePassword(e: React.FormEvent) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5 shrink-0 text-[#F57C1F]" />
-              <span className="line-clamp-1">{settings.address}</span>
+              <span className="line-clamp-1">{t(settings.address)}</span>
             </span>
             <a
               href={settings.officialWebsite}
@@ -1827,7 +1897,19 @@ async function handleChangePassword(e: React.FormEvent) {
                   </Button>
                 </div>
 
-                <div className="p-5 sm:p-6">
+                <div className="p-5 sm:p-6 space-y-4">
+                  {adminListStatus && (
+                    <p
+                      className={`rounded-lg px-3.5 py-2.5 text-xs sm:text-sm font-medium ${
+                        adminListStatus.type === "success"
+                          ? "bg-[#D8F0DB]/70 border border-[#197A22]/25 text-[#14651C]"
+                          : "bg-destructive/10 text-destructive"
+                      }`}
+                    >
+                      {adminListStatus.message}
+                    </p>
+                  )}
+
                   {loadingAdmins ? (
                     <p className="py-8 text-center text-sm text-slate-500">
                       {t("Loading authorized accounts...")}
@@ -1844,6 +1926,9 @@ async function handleChangePassword(e: React.FormEvent) {
                             <th className="px-4 py-3">{t("Email Address")}</th>
                             <th className="px-4 py-3">{t("Role")}</th>
                             <th className="px-4 py-3">{t("Added On")}</th>
+                            <th className="px-4 py-3 text-right">
+                              {t("Actions")}
+                            </th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200">
@@ -1875,6 +1960,27 @@ async function handleChangePassword(e: React.FormEvent) {
                                       account.created_at,
                                     ).toLocaleDateString()
                                   : "—"}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {account.role === "admin" ? (
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="sm"
+                                    disabled={deletingAdminId === account.user_id}
+                                    onClick={() => void handleDeleteAdmin(account)}
+                                    className="h-8 px-3 text-xs font-semibold"
+                                  >
+                                    <Trash2 className="mr-1.5 size-3.5" />
+                                    {deletingAdminId === account.user_id
+                                      ? t("Deleting...")
+                                      : t("Delete Admin")}
+                                  </Button>
+                                ) : (
+                                  <span className="text-xs font-semibold text-slate-400">
+                                    {t("Protected")}
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -1990,7 +2096,7 @@ async function handleChangePassword(e: React.FormEvent) {
             {t(" All rights reserved.")}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>{settings.address}</span>
+            <span>{t(settings.address)}</span>
             {settings.contactPhone && (
               <a
                 href={`tel:${settings.contactPhone.replace(/\s+/g, "")}`}
