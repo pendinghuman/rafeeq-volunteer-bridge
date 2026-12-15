@@ -143,6 +143,40 @@ function SetPasswordPage() {
         return;
       }
 
+      // Activate invited admin in portal_roles only after they accept the invite and set a password
+      if (updated.user.user_metadata?.["portal_role"] === "admin") {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+
+        const { data: activateData, error: activateErr } =
+          await supabase.functions.invoke("create-admin", {
+            body: { action: "activate" },
+            ...(accessToken
+              ? { headers: { Authorization: `Bearer ${accessToken}` } }
+              : {}),
+          });
+
+        if (activateErr || activateData?.error) {
+          let detailedMessage =
+            activateData?.error || activateErr?.message || "";
+          if (activateErr && "context" in activateErr && activateErr.context) {
+            try {
+              const errJson = await (activateErr.context as Response).json();
+              if (errJson?.error) {
+                detailedMessage = errJson.error;
+              }
+            } catch {
+              // Keep fallback message if response isn't JSON
+            }
+          }
+
+          setError(
+            detailedMessage || t("Failed to activate Admin account."),
+          );
+          return;
+        }
+      }
+
       const role = await getCurrentAuthorizedRole(updated.user.id);
       setSuccessMessage(
         t("Your password has been set successfully. Redirecting..."),
