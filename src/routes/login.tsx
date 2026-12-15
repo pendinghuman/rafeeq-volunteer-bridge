@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
   CheckCircle2,
   Globe,
   Loader2,
@@ -19,12 +18,11 @@ import {
   type SiteSettings,
 } from "@/lib/site-settings";
 import { useLanguage } from "@/lib/language";
-import { LanguageSwitcher } from "@/components/language-switcher";
 import { InstitutionalUtilityMarquee } from "@/components/institutional-utility-marquee";
+import { PortalHeader } from "@/components/portal-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PortalBrand } from "@/components/portal-brand";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -156,12 +154,18 @@ function MemberLoginPage() {
       return;
     }
 
+    const targetOrigin =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+        ? window.location.origin
+        : "https://rafiq.org.in";
+
     setSendingReset(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         trimmedEmail,
         {
-          redirectTo: `${window.location.origin}/set-password`,
+          redirectTo: `${targetOrigin}/set-password`,
         },
       );
 
@@ -215,26 +219,17 @@ function MemberLoginPage() {
         </div>
       </div>
 
-      {/* Main Sticky Institutional Header */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <PortalBrand settings={settings} />
-
-          <div className="flex shrink-0 items-center gap-3">
-            <LanguageSwitcher />
-            <Button
-              asChild
-              variant="outline"
-              className="h-12 sm:h-10 shrink-0 border-slate-300 bg-white px-3 sm:px-4 text-sm font-semibold hover:bg-[#E3F3E5] hover:text-[#115E19] hover:border-[#197A22]/40 rounded-lg"
-            >
-              <Link to="/">
-                <ArrowLeft className="mr-1.5 size-4" />
-                {t("Back to Home")}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      {/* Main Sticky Institutional Header with Left Slide-Out Mobile Drawer */}
+      <PortalHeader
+        settings={settings}
+        primaryAction={{
+          type: "link",
+          to: "/",
+          label: "Back to Home",
+          mobileLabel: "Back to Home",
+          direction: "back",
+        }}
+      />
 
       {/* Login & Password Recovery Card */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12 lg:px-8">

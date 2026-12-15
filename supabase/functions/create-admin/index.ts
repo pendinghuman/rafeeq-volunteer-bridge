@@ -6,6 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const PRODUCTION_SITE_URL = "https://rafiq.org.in";
+
 const BLOCKED_EMAIL_DOMAINS = new Set([
   "example.com",
   "example.org",
@@ -32,6 +34,23 @@ function isValidVerifiedEmail(email: string): boolean {
   if (tld.length < 2 || BLOCKED_EMAIL_DOMAINS.has(domain)) return false;
 
   return true;
+}
+
+function resolveSafeRedirectUrl(requestedRedirect: string): string {
+  try {
+    const parsed = new URL(requestedRedirect);
+    if (
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "rafiq.org.in" ||
+      parsed.hostname === "www.rafiq.org.in"
+    ) {
+      return `${parsed.origin}/set-password`;
+    }
+  } catch {
+    // Fall through to production URL
+  }
+  return `${PRODUCTION_SITE_URL}/set-password`;
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200) {
@@ -97,9 +116,9 @@ Deno.serve(async (req) => {
     const email = String(body?.email ?? "")
       .trim()
       .toLowerCase();
-    const redirectTo =
-      String(body?.redirectTo ?? "").trim() ||
-      `${req.headers.get("origin") ?? "https://rafiq.org.in"}/set-password`;
+    const redirectTo = resolveSafeRedirectUrl(
+      String(body?.redirectTo ?? "").trim(),
+    );
 
     if (!isValidVerifiedEmail(email)) {
       return jsonResponse(
@@ -166,6 +185,7 @@ Deno.serve(async (req) => {
         user_id: invited.user.id,
         email,
         role: "admin",
+        redirectTo,
       },
       200,
     );
